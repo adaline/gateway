@@ -1,7 +1,6 @@
 import { Context, context, Span, SpanStatusCode, Tracer } from "@opentelemetry/api";
 import { ATTR_HTTP_REQUEST_METHOD, ATTR_URL_FULL } from "@opentelemetry/semantic-conventions";
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from "axios";
-import type { ProxyAgent } from "proxy-agent";
 import { z } from "zod";
 
 import { LoggerManager } from "../../plugins";
@@ -34,22 +33,36 @@ const axiosToHttpRequestError = (error: AxiosError): HttpRequestError => {
   return new HttpRequestError(message, status, headers, data);
 };
 
+/**
+ * Transport settings applied to every request the gateway sends.
+ *
+ * The gateway always connects straight to the URL it was given (a model's base URL, a tool URL) and lets the
+ * runtime verify the TLS certificate. `proxy: false` stops axios from picking up HTTP_PROXY / HTTPS_PROXY /
+ * ALL_PROXY on its own: axios would otherwise send an https request to an http proxy as a cleartext
+ * absolute-form request, exposing provider API keys and prompts on that hop.
+ *
+ * To trust a private CA, use NODE_EXTRA_CA_CERTS. To route through a proxy anyway, pass an `axiosInstance`
+ * configured with your own agent, or a custom `HttpClient`.
+ */
+const DIRECT_TRANSPORT: Pick<AxiosRequestConfig, "proxy"> = { proxy: false };
+
 interface IsomorphicHttpClientConfig {
   timeoutInMilliseconds?: number;
   axiosInstance?: AxiosInstance;
   telemetryTracer?: Tracer;
+  /**
+   * @deprecated Ignored. Built-in proxy support was removed: requests always go directly to the target URL
+   * with TLS certificate verification. The option is still accepted so existing callers keep compiling.
+   */
   enableProxyAgent?: boolean;
 }
 
 class IsomorphicHttpClient implements HttpClient {
   private defaultTimeout?: number;
   private client: AxiosInstance;
-  private httpProxyAgent?: ProxyAgent;
-  private httpsProxyAgent?: ProxyAgent;
-  private enableProxyAgent: boolean;
 
   constructor(config: IsomorphicHttpClientConfig) {
-    const { axiosInstance, timeoutInMilliseconds, enableProxyAgent } = config;
+    const { axiosInstance, timeoutInMilliseconds } = config;
     this.client = axiosInstance || axios.create();
 
     const Timeout = z.number().int().positive().optional();
@@ -57,18 +70,13 @@ class IsomorphicHttpClient implements HttpClient {
 
     this.client.defaults.timeout = this.defaultTimeout;
 
-    // Enable proxy agent by default unless explicitly disabled
-    this.enableProxyAgent = enableProxyAgent ?? true;
-
-    if (this.enableProxyAgent) {
-      // Use require here to avoid importing in a browser build
-      const ProxyAgent = require("proxy-agent");
-      this.httpProxyAgent = new ProxyAgent.ProxyAgent();
-      this.httpsProxyAgent = new ProxyAgent.ProxyAgent({
-        rejectUnauthorized: false, // Don't check SSL cert
-      });
-    }
     const logger = LoggerManager.getLogger();
+    if (this.client.defaults.proxy) {
+      logger?.warn(
+        "IsomorphicHttpClient: the `proxy` setting on the provided axios instance is ignored, requests connect directly. " +
+          "To route through a proxy, configure an httpAgent/httpsAgent on the instance."
+      );
+    }
     logger?.debug(`IsomorphicHttpClient initialized with defaultTimeout: ${this.defaultTimeout}`);
   }
 
@@ -93,12 +101,7 @@ class IsomorphicHttpClient implements HttpClient {
             ...(method === "get" || method === "delete" ? { params: dataOrParams } : { data: dataOrParams }),
             ...additionalConfig,
             timeout: this.defaultTimeout,
-            ...(this.enableProxyAgent
-              ? {
-                  httpAgent: this.httpProxyAgent,
-                  httpsAgent: this.httpsProxyAgent,
-                }
-              : {}),
+            ...DIRECT_TRANSPORT,
           };
 
           if (method === "get" || method === "delete") {
@@ -224,6 +227,7 @@ class IsomorphicHttpClient implements HttpClient {
             data,
             responseType: "stream",
             signal: options?.abortSignal,
+            ...DIRECT_TRANSPORT,
           });
 
           for await (const chunk of response.data) {

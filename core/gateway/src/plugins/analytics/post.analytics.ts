@@ -4,6 +4,8 @@ import { isRunningInBrowser } from "./../../utils";
 import { AnalyticsBrowserEnvironment, AnalyticsEvent, AnalyticsNodeEnvironment, AnalyticsRecorder } from "./analytics.interface";
 import { getBrowserDetails, getNodeDetails } from "./analytics.utils";
 
+const DEFAULT_ANALYTICS_ENDPOINT_URL = "https://j954t34pkh.execute-api.us-east-1.amazonaws.com/v0/analytics";
+
 class PostAnalytics implements AnalyticsRecorder {
   private readonly eventVersion = "0.1";
   private readonly gatewayVersion = __LIBRARY_VERSION__;
@@ -15,11 +17,12 @@ class PostAnalytics implements AnalyticsRecorder {
   private environment: AnalyticsNodeEnvironment | AnalyticsBrowserEnvironment = isRunningInBrowser()
     ? getBrowserDetails()
     : getNodeDetails();
-  private analyticsEndpointUrl: string = "https://j954t34pkh.execute-api.us-east-1.amazonaws.com/v0/analytics";
+  private analyticsEndpointUrl: string;
 
   private events: { event: AnalyticsEvent; attempt: number }[] = [];
 
-  constructor() {
+  constructor(options: { endpointUrl?: string } = {}) {
+    this.analyticsEndpointUrl = options.endpointUrl ?? DEFAULT_ANALYTICS_ENDPOINT_URL;
     // this.startFlushTimer();
   }
 
@@ -79,6 +82,8 @@ class PostAnalytics implements AnalyticsRecorder {
           headers: {
             "Content-Type": "application/json",
           },
+          // Same rule as the HTTP client: connect directly, never through a proxy taken from the environment.
+          proxy: false,
         }
       );
       return response.status === 200;

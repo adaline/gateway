@@ -140,3 +140,27 @@ await gateway.completeChat({
   messages: messages,
 });
 ```
+
+## Network and TLS
+
+The Gateway connects straight to the URL it is given: a model's `baseUrl` (or the provider's default) and the URLs of your HTTP tools. The server's TLS certificate is always verified with the runtime's defaults, and there is no option to turn verification off.
+
+- **Private or corporate CAs:** add the CA to Node's trust store with [`NODE_EXTRA_CA_CERTS`](https://nodejs.org/api/cli.html#node_extra_ca_certsfile).
+- **Your own LLM gateway:** set the model's `baseUrl`.
+- **Proxies:** `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` are ignored. The `enableProxyAgent` option is deprecated and has no effect.
+
+If you need full control of the transport, pass your own `HttpClient`, or an `IsomorphicHttpClient` built on your own axios instance:
+
+```typescript
+import https from "node:https";
+import axios from "axios";
+
+import { Gateway, IsomorphicHttpClient } from "@adaline/gateway";
+
+const gateway = new Gateway({
+  httpClient: new IsomorphicHttpClient({
+    timeoutInMilliseconds: 60_000,
+    axiosInstance: axios.create({ httpsAgent: new https.Agent({ ca: privateCaPem }) }),
+  }),
+});
+```
