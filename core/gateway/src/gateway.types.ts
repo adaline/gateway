@@ -34,6 +34,10 @@ const GatewayOptions = z.object({
     })
     .optional(),
   enableAnalytics: z.boolean().optional(),
+  /**
+   * @deprecated Ignored. Built-in proxy support was removed: requests always go directly to the model's base URL
+   * (or the tool URL) with TLS certificate verification. Still accepted so existing callers keep compiling.
+   */
   enableProxyAgent: z.boolean().optional(),
 });
 type GatewayOptionsType = z.infer<typeof GatewayOptions>;

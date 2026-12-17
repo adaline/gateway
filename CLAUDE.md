@@ -118,7 +118,7 @@ Releases are managed via Changesets + GitHub Actions:
 
 ## Environment Variables
 
-- `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` — proxy configuration
+- `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` — ignored; the gateway always connects directly to the target URL and verifies TLS (custom CAs via `NODE_EXTRA_CA_CERTS`)
 - `ADX_NODE_ENV` — environment mode
 - `ADX_ANALYTICS_ENABLED` — analytics toggle
 - Provider-specific API keys are passed at runtime, not via env vars

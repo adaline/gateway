@@ -1,0 +1,5 @@
+---
+"@adaline/gateway": minor
+---
+
+Security: always verify TLS certificates and connect directly. The non-streaming Node HTTP path created its HTTPS agent with `rejectUnauthorized: false`, so anyone able to present a self-signed certificate could read provider API keys and prompts (reported by Lukmana). Built-in forward-proxy support is removed together with the `proxy-agent` dependency: the Gateway now always connects straight to the model's `baseUrl` or the tool URL, ignores `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`, and never lets axios proxy a request on its own, for regular, streaming and analytics requests alike. `enableProxyAgent` is deprecated and ignored (still accepted, so existing code compiles). Migration: to trust a private or corporate CA use `NODE_EXTRA_CA_CERTS`; to control the transport pass your own `HttpClient`, or an `IsomorphicHttpClient` built on your own axios instance. Also fixes `new Gateway()` throwing a dynamic-require error for `proxy-agent` in ESM and browser builds, and `PostAnalytics` now accepts an optional `endpointUrl`.
