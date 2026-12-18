@@ -9,7 +9,7 @@ import { GoogleChatModelModalities, GoogleChatModelModalitiesEnum, GoogleChatMod
 
 // Specs reference: https://aistudio.google.com/docs/models/gemini-4-carbon (retrieved 2026-11-20)
 // Specs reference: https://aistudio.google.com/docs/pricing (retrieved 2026-11-20)
-// GA 2026-11-10. Standard list price $4/$20 per 1M tokens (stored in pricing.json); intro promo $2/$10 until 2026-11-30.
+// GA 2026-11-10. Standard list price $4/$20 per 1M tokens (stored in pricing.json); the $2/$10 intro promo ended 2026-11-30.
 // No >200k price tier. Cached-input rates are not representable in pricing.json (see pricing page).
 // Text output only. Thinking is controlled by thinking_level only (LOW/MEDIUM/HIGH, default MEDIUM);
 // MINIMAL and thinking_budget are not supported. temperature/topP/topK are deprecated on Gemini 3.6+ and omitted.

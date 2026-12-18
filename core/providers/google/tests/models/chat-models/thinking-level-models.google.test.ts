@@ -23,14 +23,13 @@ const generationConfig = (modelName: string, config: Record<string, unknown>) =>
 // Allowed thinking levels and UI default per model using the thinking-level config builder.
 const THINKING_LEVEL_MODELS: Record<string, { levels: string[]; default: string }> = {
   "gemini-4-carbon": { levels: ["LOW", "MEDIUM", "HIGH"], default: "MEDIUM" },
-  "gemini-4-argon": { levels: ["LOW", "MEDIUM", "HIGH"], default: "MEDIUM" },
   "gemini-4-neon": { levels: ["LOW", "MEDIUM", "HIGH", "XHIGH"], default: "HIGH" },
   "gemini-4-hydrogen": { levels: ["LOW", "MEDIUM", "HIGH", "XHIGH"], default: "HIGH" },
   "gemini-3.8-flash": { levels: ["LOW", "MEDIUM", "HIGH"], default: "MEDIUM" },
   "gemini-3.6-flash": { levels: ["LOW", "MEDIUM", "HIGH"], default: "MEDIUM" },
   "gemini-3.5-flash-lite": { levels: ["MINIMAL", "LOW", "MEDIUM", "HIGH"], default: "MINIMAL" },
 };
-const GEMINI_4_AND_3_8 = ["gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"];
+const GEMINI_4_AND_3_8 = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"];
 const ALL_LEVELS = ["MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH"];
 
 describe("thinking-level config builder (Gemini 3.6+ models)", () => {

@@ -18,16 +18,6 @@ class Google<C extends Models.BaseChatModelOptionsType, E extends Models.BaseEmb
       modelSchema: ChatModelSchemaType;
     }
   > = {
-    [Models.Gemini2_5FlashLiteral]: {
-      model: Models.Gemini2_5Flash,
-      modelOptions: Models.Gemini2_5FlashOptions,
-      modelSchema: Models.Gemini2_5FlashSchema,
-    },
-    [Models.Gemini2_5ProLiteral]: {
-      model: Models.Gemini2_5Pro,
-      modelOptions: Models.Gemini2_5ProOptions,
-      modelSchema: Models.Gemini2_5ProSchema,
-    },
     [Models.Gemini3FlashPreviewLiteral]: {
       model: Models.Gemini3FlashPreview,
       modelOptions: Models.Gemini3FlashPreviewOptions,
@@ -77,11 +67,6 @@ class Google<C extends Models.BaseChatModelOptionsType, E extends Models.BaseEmb
       model: Models.Gemini4Carbon,
       modelOptions: Models.Gemini4CarbonOptions,
       modelSchema: Models.Gemini4CarbonSchema,
-    },
-    [Models.Gemini4ArgonLiteral]: {
-      model: Models.Gemini4Argon,
-      modelOptions: Models.Gemini4ArgonOptions,
-      modelSchema: Models.Gemini4ArgonSchema,
     },
     [Models.Gemini4NeonLiteral]: {
       model: Models.Gemini4Neon,
