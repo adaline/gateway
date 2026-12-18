@@ -1,5 +1,15 @@
 # @adaline/openai
 
+## 1.25.0
+
+### Minor Changes
+
+- da5d4a6: Parity sync 2026-12-18 for OpenAI and Azure, verified against the live OpenAI API. Added gpt-6.3-astra (Responses API only for tools; effort low to max; no reasoning mode, temperature or top_p). Removed o3, o3-2025-04-16 and o3-pro (shut down 2026-12-11) and chatgpt-5.2 (no longer served). Unregistered from the OpenAI provider, with schemas kept for Azure: gpt-5, gpt-5-mini, gpt-5-nano and gpt-5-pro (shut down 2026-12-11), and gpt-4o, gpt-4o-2024-08-06, gpt-4o-mini, gpt-4o-mini-2024-07-18, gpt-4.1 and gpt-4.1-mini (shut down 2027-01-14). gpt-6.1-sol, gpt-6.2-astra and gpt-6.2-sol no longer offer temperature, topP, logProbs or topLogProbs, which the API rejects for them; the gpt6LowToMaxWithWebSearch and o-series config builders are removed. Azure gains wrappers for gpt-6.2-astra and gpt-6.2-sol.
+
+### Patch Changes
+
+- 1ea6fc1: Fix image inputs on the OpenAI Responses API. Image parts were sent in the Chat Completions shape (`image_url: { url, detail }`), which the Responses API rejects with a 400, so every request with an image failed on Responses-only models (the GPT-6 family, the pro models, gpt-5.3-codex) and on any model when web search or reasoning mode was on. They are now sent as `{ type: "input_image", image_url: "<url or data URL>", detail }`. A base64 image passed without a `data:` prefix is now turned into a data URL on both the Responses and Chat Completions paths, and the gateway's `medium` detail is sent as `auto` on the Responses API, which has no `medium`. `OpenAIResponsesRequestInputImageContent` now describes the real wire shape and still reads the old object shape from previously logged requests.
+
 ## 1.24.0
 
 ### Minor Changes
