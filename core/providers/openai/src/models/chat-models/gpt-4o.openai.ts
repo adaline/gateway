@@ -12,6 +12,8 @@ import {
   OpenAIChatModelWithWebSearchModalitiesEnum,
 } from "./types";
 
+// Shuts down on the OpenAI API 2027-01-14 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-4o remains GA until 2027-04-14.
 const GPT_4oLiteral = "gpt-4o";
 const GPT_4oDescription =
   "Most advanced, multimodal flagship model that is cheaper and faster than GPT-4 Turbo. Currently points to gpt-4o-2024-08-06. \

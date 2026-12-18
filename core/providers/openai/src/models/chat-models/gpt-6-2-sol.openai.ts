@@ -28,8 +28,8 @@ const GPT_6_2_SolSchema = ChatModelSchema(OpenAIChatModelRoles, OpenAIChatModelW
   roles: OpenAIChatModelRolesMap,
   modalities: OpenAIChatModelWithWebSearchModalities,
   config: {
-    def: OpenAIChatModelConfigs.gpt6LowToMaxWithWebSearch(128000, 4).def,
-    schema: OpenAIChatModelConfigs.gpt6LowToMaxWithWebSearch(128000, 4).schema,
+    def: OpenAIChatModelConfigs.gpt6AstraWithWebSearch(128000, 4).def,
+    schema: OpenAIChatModelConfigs.gpt6AstraWithWebSearch(128000, 4).schema,
   },
   price: pricingData[GPT_6_2_SolLiteral],
 });
@@ -41,6 +41,7 @@ type GPT_6_2_SolOptionsType = z.infer<typeof GPT_6_2_SolOptions>;
  * GPT-6.2 Sol Model
  *
  * Tool calling on gpt-6.2-sol requires the Responses API, so this model is always routed to /v1/responses.
+ * It rejects temperature, top_p and logprobs (omitted from its config; verified against the live API on 2026-12-18).
  */
 class GPT_6_2_Sol extends BaseChatModel {
   constructor(options: GPT_6_2_SolOptionsType) {

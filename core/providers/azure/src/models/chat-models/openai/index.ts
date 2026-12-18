@@ -26,6 +26,8 @@ export * from "./gpt-6-sol.openai.azure";
 export * from "./gpt-6-luna.openai.azure";
 export * from "./gpt-6-1-sol.openai.azure";
 export * from "./gpt-6-1-terra.openai.azure";
+export * from "./gpt-6-2-astra.openai.azure";
+export * from "./gpt-6-2-sol.openai.azure";
 export * from "./gpt-5-mini.openai.azure";
 export * from "./gpt-5-nano.openai.azure";
 export * from "./gpt-5-pro.openai.azure";

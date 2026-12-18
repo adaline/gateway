@@ -12,6 +12,8 @@ import {
   OpenAIChatModelWithWebSearchModalitiesEnum,
 } from "./types";
 
+// Shuts down on the OpenAI API 2027-01-14 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-4.1 remains GA until 2027-04-14.
 const GPT_4_1Literal = "gpt-4.1";
 const GPT_4_1Description =
   "Flagship model for complex tasks. It is well suited for problem solving across domains. \

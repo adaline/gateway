@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  OpenAI,
+  GPT_4_1_MiniSchema as OpenAI_GPT_4_1_MiniSchema,
+  GPT_4_1Schema as OpenAI_GPT_4_1Schema,
+  GPT_4o_2024_08_06Schema as OpenAI_GPT_4o_2024_08_06Schema,
+  GPT_4o_Mini_2024_07_18Schema as OpenAI_GPT_4o_Mini_2024_07_18Schema,
+  GPT_4o_MiniSchema as OpenAI_GPT_4o_MiniSchema,
+  GPT_4oSchema as OpenAI_GPT_4oSchema,
+  GPT_5_MiniSchema as OpenAI_GPT_5_MiniSchema,
+  GPT_5_NanoSchema as OpenAI_GPT_5_NanoSchema,
+  GPT_5_ProSchema as OpenAI_GPT_5_ProSchema,
+  GPT_5Schema as OpenAI_GPT_5Schema,
   GPT_6_1_SolSchema as OpenAI_GPT_6_1_SolSchema,
   GPT_6_1_TerraSchema as OpenAI_GPT_6_1_TerraSchema,
+  GPT_6_2_AstraSchema as OpenAI_GPT_6_2_AstraSchema,
+  GPT_6_2_SolSchema as OpenAI_GPT_6_2_SolSchema,
   GPT_6_AstraSchema as OpenAI_GPT_6_AstraSchema,
   GPT_6_LunaSchema as OpenAI_GPT_6_LunaSchema,
   GPT_6_SolSchema as OpenAI_GPT_6_SolSchema,
@@ -34,6 +47,14 @@ const gpt6Wrappers: WrapperCase[] = [
     AzureModels.GPT_6_1_TerraLiteral,
     OpenAI_GPT_6_1_TerraSchema,
   ],
+  [
+    "gpt-6.2-astra",
+    AzureModels.GPT_6_2_Astra,
+    AzureModels.GPT_6_2_AstraSchema,
+    AzureModels.GPT_6_2_AstraLiteral,
+    OpenAI_GPT_6_2_AstraSchema,
+  ],
+  ["gpt-6.2-sol", AzureModels.GPT_6_2_Sol, AzureModels.GPT_6_2_SolSchema, AzureModels.GPT_6_2_SolLiteral, OpenAI_GPT_6_2_SolSchema],
 ];
 
 describe("Azure GPT-6 wrappers", () => {
@@ -108,10 +129,11 @@ describe("Azure GPT-6 wrappers", () => {
     });
   });
 
-  it("does not wrap gpt-6.2-astra or gpt-6.2-sol (no Azure price meters yet)", () => {
+  it("does not wrap gpt-6.3-astra yet (Azure lists it but has no price meter)", () => {
     const exported = AzureModels as Record<string, unknown>;
-    expect(exported.GPT_6_2_Astra).toBeUndefined();
-    expect(exported.GPT_6_2_Sol).toBeUndefined();
+    expect(exported.GPT_6_3_Astra).toBeUndefined();
+    expect(exported.GPT_6_3_AstraSchema).toBeUndefined();
+    expect(exported.GPT_6_3_AstraLiteral).toBeUndefined();
   });
 });
 
@@ -141,5 +163,66 @@ describe("Azure removed wrappers", () => {
     expect(AzureModels.GPT_4o_2024_05_13Schema.name).toBe("gpt-4o-2024-05-13");
     expect(AzureModels.GPT_5_2_CodexSchema.name).toBe("gpt-5.2-codex");
     expect(new AzureModels.GPT_4_1_Nano(options)).toBeInstanceOf(AzureModels.BaseChatModelOpenAI);
+  });
+});
+
+// Unregistered from the @adaline/openai provider on 2026-12-18: OpenAI shut gpt-5, gpt-5-mini, gpt-5-nano and
+// gpt-5-pro down on 2026-12-11 and shuts the gpt-4o / gpt-4.1 models down on 2027-01-14. Azure still serves all
+// ten, so their wrappers must keep working on the schemas @adaline/openai still exports.
+describe("Azure wrappers for models unregistered from @adaline/openai on 2026-12-18", () => {
+  const retained: WrapperCase[] = [
+    ["gpt-5", AzureModels.GPT_5, AzureModels.GPT_5Schema, AzureModels.GPT_5Literal, OpenAI_GPT_5Schema],
+    ["gpt-5-mini", AzureModels.GPT_5_Mini, AzureModels.GPT_5_MiniSchema, AzureModels.GPT_5_MiniLiteral, OpenAI_GPT_5_MiniSchema],
+    ["gpt-5-nano", AzureModels.GPT_5_Nano, AzureModels.GPT_5_NanoSchema, AzureModels.GPT_5_NanoLiteral, OpenAI_GPT_5_NanoSchema],
+    ["gpt-5-pro", AzureModels.GPT_5_Pro, AzureModels.GPT_5_ProSchema, AzureModels.GPT_5_ProLiteral, OpenAI_GPT_5_ProSchema],
+    ["gpt-4o", AzureModels.GPT_4o, AzureModels.GPT_4oSchema, AzureModels.GPT_4oLiteral, OpenAI_GPT_4oSchema],
+    [
+      "gpt-4o-2024-08-06",
+      AzureModels.GPT_4o_2024_08_06,
+      AzureModels.GPT_4o_2024_08_06Schema,
+      AzureModels.GPT_4o_2024_08_06Literal,
+      OpenAI_GPT_4o_2024_08_06Schema,
+    ],
+    ["gpt-4o-mini", AzureModels.GPT_4o_Mini, AzureModels.GPT_4o_MiniSchema, AzureModels.GPT_4o_MiniLiteral, OpenAI_GPT_4o_MiniSchema],
+    [
+      "gpt-4o-mini-2024-07-18",
+      AzureModels.GPT_4o_Mini_2024_07_18,
+      AzureModels.GPT_4o_Mini_2024_07_18Schema,
+      AzureModels.GPT_4o_Mini_2024_07_18Literal,
+      OpenAI_GPT_4o_Mini_2024_07_18Schema,
+    ],
+    ["gpt-4.1", AzureModels.GPT_4_1, AzureModels.GPT_4_1Schema, AzureModels.GPT_4_1Literal, OpenAI_GPT_4_1Schema],
+    ["gpt-4.1-mini", AzureModels.GPT_4_1_Mini, AzureModels.GPT_4_1_MiniSchema, AzureModels.GPT_4_1_MiniLiteral, OpenAI_GPT_4_1_MiniSchema],
+  ];
+  const openaiRegistered = new OpenAI().chatModelLiterals();
+
+  it.each(retained)("%s is not registered with the openai provider", (literal) => {
+    expect(openaiRegistered).not.toContain(literal);
+  });
+
+  it.each(retained)(
+    "%s still constructs on the retained, priced @adaline/openai schema",
+    (literal, Ctor, schema, azureLiteral, openaiSchema) => {
+      expect(azureLiteral).toBe(literal);
+      expect(schema).toBe(openaiSchema);
+      expect(schema.name).toBe(literal);
+      expect(schema.price?.modelName).toBe(literal);
+
+      const model = new Ctor(options);
+      expect(model).toBeInstanceOf(AzureModels.BaseChatModelOpenAI);
+      expect(model.modelSchema).toBe(openaiSchema);
+      expect(model.getDefaultBaseUrl()).toBe("https://test-resource.openai.azure.com/openai/deployments/my-deployment");
+    }
+  );
+
+  it.each(retained)("%s still builds a chat/completions request for its deployment", async (_literal, Ctor) => {
+    const model = new Ctor(options);
+    expect(await model.getCompleteChatUrl({})).toBe(
+      "https://test-resource.openai.azure.com/openai/deployments/my-deployment/chat/completions?api-version=2024-06-01"
+    );
+    const body = (await model.getCompleteChatData({}, [{ role: "user", content: [{ modality: "text", value: "Say hello." }] }])) as {
+      messages: unknown[];
+    };
+    expect(body.messages).toEqual([{ role: "user", content: [{ type: "text", text: "Say hello." }] }]);
   });
 });

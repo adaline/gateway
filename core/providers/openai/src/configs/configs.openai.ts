@@ -29,20 +29,16 @@ import {
   ChatModelGPT5ProWithWebSearchConfigSchema,
   ChatModelGPT5WithWebSearchConfigDef,
   ChatModelGPT5WithWebSearchConfigSchema,
+  ChatModelGPT6_3AstraWithWebSearchConfigDef,
+  ChatModelGPT6_3AstraWithWebSearchConfigSchema,
   ChatModelGPT6AstraWithWebSearchConfigDef,
   ChatModelGPT6AstraWithWebSearchConfigSchema,
-  ChatModelGPT6LowToMaxWithWebSearchConfigDef,
-  ChatModelGPT6LowToMaxWithWebSearchConfigSchema,
   ChatModelGPT6WithWebSearchConfigDef,
   ChatModelGPT6WithWebSearchConfigSchema,
   ChatModelO1SeriesConfigDef,
   ChatModelO1SeriesConfigSchema,
   ChatModelO1SeriesWithWebSearchConfigDef,
   ChatModelO1SeriesWithWebSearchConfigSchema,
-  ChatModelOSeriesConfigDef,
-  ChatModelOSeriesConfigSchema,
-  ChatModelOSeriesWithWebSearchConfigDef,
-  ChatModelOSeriesWithWebSearchConfigSchema,
   ChatModelResponseFormatConfigDef,
   ChatModelResponseFormatConfigSchema,
   ChatModelResponseSchemaConfigDef,
@@ -69,10 +65,6 @@ const OpenAIChatModelConfigs = {
   responseSchema: (maxOutputTokens: number, maxSequences: number) => ({
     def: ChatModelResponseSchemaConfigDef(maxOutputTokens, maxSequences),
     schema: ChatModelResponseSchemaConfigSchema(maxOutputTokens, maxSequences),
-  }),
-  oSeries: (maxOutputTokens: number, maxSequences: number) => ({
-    def: ChatModelOSeriesConfigDef(maxOutputTokens, maxSequences),
-    schema: ChatModelOSeriesConfigSchema(maxOutputTokens, maxSequences),
   }),
   o1Series: (maxOutputTokens: number, maxSequences: number) => ({
     def: ChatModelO1SeriesConfigDef(maxOutputTokens, maxSequences),
@@ -105,10 +97,6 @@ const OpenAIChatModelConfigs = {
   responseSchemaWithWebSearch: (maxOutputTokens: number, maxSequences: number) => ({
     def: ChatModelResponseSchemaWithWebSearchConfigDef(maxOutputTokens, maxSequences),
     schema: ChatModelResponseSchemaWithWebSearchConfigSchema(maxOutputTokens, maxSequences),
-  }),
-  oSeriesWithWebSearch: (maxOutputTokens: number, maxSequences: number) => ({
-    def: ChatModelOSeriesWithWebSearchConfigDef(maxOutputTokens, maxSequences),
-    schema: ChatModelOSeriesWithWebSearchConfigSchema(maxOutputTokens, maxSequences),
   }),
   o1SeriesWithWebSearch: (maxOutputTokens: number, maxSequences: number) => ({
     def: ChatModelO1SeriesWithWebSearchConfigDef(maxOutputTokens, maxSequences),
@@ -150,13 +138,13 @@ const OpenAIChatModelConfigs = {
     def: ChatModelGPT6WithWebSearchConfigDef(maxOutputTokens, maxSequences),
     schema: ChatModelGPT6WithWebSearchConfigSchema(maxOutputTokens, maxSequences),
   }),
-  gpt6LowToMaxWithWebSearch: (maxOutputTokens: number, maxSequences: number) => ({
-    def: ChatModelGPT6LowToMaxWithWebSearchConfigDef(maxOutputTokens, maxSequences),
-    schema: ChatModelGPT6LowToMaxWithWebSearchConfigSchema(maxOutputTokens, maxSequences),
-  }),
   gpt6AstraWithWebSearch: (maxOutputTokens: number, maxSequences: number) => ({
     def: ChatModelGPT6AstraWithWebSearchConfigDef(maxOutputTokens, maxSequences),
     schema: ChatModelGPT6AstraWithWebSearchConfigSchema(maxOutputTokens, maxSequences),
+  }),
+  gpt6_3AstraWithWebSearch: (maxOutputTokens: number, maxSequences: number) => ({
+    def: ChatModelGPT6_3AstraWithWebSearchConfigDef(maxOutputTokens, maxSequences),
+    schema: ChatModelGPT6_3AstraWithWebSearchConfigSchema(maxOutputTokens, maxSequences),
   }),
 } as const;
 

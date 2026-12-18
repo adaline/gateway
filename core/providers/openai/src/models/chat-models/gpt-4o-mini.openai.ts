@@ -12,6 +12,8 @@ import {
   OpenAIChatModelWithWebSearchModalitiesEnum,
 } from "./types";
 
+// Shuts down on the OpenAI API 2027-01-14 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-4o-mini remains GA until 2027-04-14.
 const GPT_4o_MiniLiteral = "gpt-4o-mini";
 const GPT_4o_MiniDescription =
   "Small, affordable multimodal model for fast, lightweight tasks; cheaper and more capable than GPT-3.5 Turbo. \
