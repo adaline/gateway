@@ -32,7 +32,6 @@ packages/
 tools/
   tsconfig/         — @adaline/tsconfig — shared TypeScript config
   eslint-config/    — eslint-config-adaline — shared ESLint config
-  gateway-experiments/ — experimental tools
 ```
 
 ## Common Commands
