@@ -9,10 +9,14 @@ import { Google } from "../../src/provider";
 // Literals that may deliberately appear in pricing.json without a factory entry (or vice versa).
 // Keep empty unless a model is intentionally exported but unregistered (e.g. retained only for @adaline/vertex);
 // document the reason next to each entry.
-const PRICING_WITHOUT_FACTORY_ALLOWLIST: string[] = [];
+const PRICING_WITHOUT_FACTORY_ALLOWLIST: string[] = [
+  // Deprecated on the Gemini API (routed to gemini-4-carbon since 2026-12-15) but still served by Vertex AI,
+  // whose wrapper reuses this schema and price.
+  "gemini-4-argon",
+];
 const FACTORY_WITHOUT_PRICING_ALLOWLIST: string[] = [];
 
-const NEW_MODELS_2026_11 = ["gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"];
+const NEW_MODELS_2026_11 = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"];
 
 describe("Google catalog parity", () => {
   const provider = new Google();
@@ -58,7 +62,6 @@ describe("Google catalog parity", () => {
   it("registers the 2026-11 additions with single-tier standard list prices", () => {
     const expected: Record<string, [number, number]> = {
       "gemini-4-carbon": [4, 20],
-      "gemini-4-argon": [4, 20],
       "gemini-4-neon": [3, 15],
       "gemini-4-hydrogen": [1.5, 7.5],
       "gemini-3.8-flash": [1.5, 7.5],
@@ -80,7 +83,16 @@ describe("Google catalog parity", () => {
     }
   });
 
-  it("keeps the 2.5 family registered on Google (still served by the Gemini API)", () => {
-    expect(literals).toEqual(expect.arrayContaining(["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash"]));
+  it("keeps the models the Gemini API still serves without a shutdown date", () => {
+    expect(literals).toEqual(expect.arrayContaining(["gemini-2.5-flash-lite", "gemini-3.5-flash"]));
+  });
+
+  // gemini-2.5-pro and gemini-2.5-flash were shut down on 2026-12-01; gemini-4-argon has been routed to
+  // gemini-4-carbon since 2026-12-15 and cannot be called by new projects.
+  it("no longer registers the models the Gemini API has shut down or deprecated", () => {
+    expect(literals).not.toEqual(expect.arrayContaining(["gemini-2.5-pro"]));
+    expect(literals).not.toEqual(expect.arrayContaining(["gemini-2.5-flash"]));
+    expect(literals).not.toEqual(expect.arrayContaining(["gemini-4-argon"]));
+    expect(() => provider.chatModel({ modelName: "gemini-4-argon", apiKey: "test-api-key" })).toThrow();
   });
 });

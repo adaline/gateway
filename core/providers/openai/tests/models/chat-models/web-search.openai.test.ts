@@ -6,7 +6,7 @@ import { AssistantRoleLiteral, SearchResultContentValue, SearchResultModalityLit
 
 import { OpenAI } from "../../../src";
 import { OpenAIChatModelConfigs } from "../../../src/configs";
-import { BaseChatModel } from "../../../src/models";
+import { BaseChatModel, GPT_4oSchema } from "../../../src/models";
 
 describe("OpenAI Web Search", () => {
   const mockRoles = ["system", "user", "assistant", "tool"] as const;
@@ -298,9 +298,13 @@ describe("OpenAI Web Search", () => {
       expect(modalities).toContain(SearchResultModalityLiteral);
     });
 
+    // gpt-4o was unregistered on 2026-12-18 (OpenAI shuts it down 2027-01-14; its schema is retained for
+    // @adaline/azure), so the registered general-purpose model checked here is gpt-5.4.
     it("should include search-result modality in general models with web-search opt-in", () => {
-      const modalities = schemas["gpt-4o"].modalities;
+      expect(schemas["gpt-4o"]).toBeUndefined();
+      const modalities = schemas["gpt-5.4"].modalities;
       expect(modalities).toContain(SearchResultModalityLiteral);
+      expect(GPT_4oSchema.modalities).toContain(SearchResultModalityLiteral);
     });
 
     it("should NOT have webSearchTool config in search-preview models (always-on CC search)", () => {

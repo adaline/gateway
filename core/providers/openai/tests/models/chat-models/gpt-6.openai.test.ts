@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { ChatModelV1 } from "@adaline/provider";
-import { AssistantRoleLiteral, ConfigType, MessageType, SystemRoleLiteral, TextModalityLiteral, UserRoleLiteral } from "@adaline/types";
+import {
+  AssistantRoleLiteral,
+  ConfigType,
+  MessageType,
+  SystemRoleLiteral,
+  TextModalityLiteral,
+  ToolType,
+  UserRoleLiteral,
+} from "@adaline/types";
 
 import { OpenAI } from "../../../src";
 
@@ -143,12 +151,15 @@ describe("GPT-6 (forceResponsesApi) — gpt-6.2-sol", () => {
   });
 });
 
-describe("GPT-6 (forceResponsesApi) — gpt-6-astra sampling controls", () => {
-  const model = makeModel("gpt-6-astra");
+// gpt-6-astra, gpt-6.1-sol, gpt-6.2-astra and gpt-6.2-sol reject temperature, top_p and logprobs
+// (verified against the live API on 2026-12-18), so none of them may put those on the wire.
+describe("GPT-6 (forceResponsesApi) — always-reasoning models' sampling controls", () => {
+  const alwaysReasoning = ["gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol"];
 
-  it("never emits temperature, top_p or logprobs on the Responses payload", async () => {
+  it.each(alwaysReasoning)("%s never emits temperature, top_p or logprobs on the Responses payload", async (literal) => {
+    const model = makeModel(literal);
     const body = await model.getCompleteChatData(
-      { temperature: 0.2, topP: 0.5, logProbs: true, reasoningEffort: "xhigh" } as ConfigType,
+      { temperature: 0.2, topP: 0.5, logProbs: true, topLogProbs: 3, reasoningEffort: "xhigh" } as ConfigType,
       messages
     );
     expect(body.temperature).toBeUndefined();
@@ -156,6 +167,170 @@ describe("GPT-6 (forceResponsesApi) — gpt-6-astra sampling controls", () => {
     expect(body.logprobs).toBeUndefined();
     expect(body.top_logprobs).toBeUndefined();
     expect(body.reasoning).toEqual({ effort: "xhigh" });
+  });
+
+  it.each(alwaysReasoning)("%s never emits them on the streaming payload either", async (literal) => {
+    const model = makeModel(literal);
+    const body = await model.getStreamChatData(
+      { temperature: 0.2, topP: 0.5, logProbs: true, topLogProbs: 3, reasoningEffort: "low" } as ConfigType,
+      messages
+    );
+    expect(body.stream).toBe(true);
+    expect(body.temperature).toBeUndefined();
+    expect(body.top_p).toBeUndefined();
+    expect(body.logprobs).toBeUndefined();
+    expect(body.top_logprobs).toBeUndefined();
+  });
+
+  it.each(alwaysReasoning)("%s still sends reasoning.mode next to the effort", async (literal) => {
+    const model = makeModel(literal);
+    const body = await model.getCompleteChatData({ reasoningEffort: "high", reasoningMode: "pro" } as ConfigType, messages);
+    expect(body.reasoning).toEqual({ effort: "high", mode: "pro" });
+  });
+
+  it.each(alwaysReasoning)("%s rejects effort 'none'", async (literal) => {
+    await expect(makeModel(literal).getCompleteChatData({ reasoningEffort: "none" } as ConfigType, messages)).rejects.toThrow();
+  });
+});
+
+// gpt-6.3-astra (released 2026-12-11): function tools only work through the Responses API, and the model rejects
+// reasoning.mode, temperature, top_p and logprobs. Verified against the live API on 2026-12-18.
+describe("GPT-6 (forceResponsesApi) — gpt-6.3-astra", () => {
+  const model = makeModel("gpt-6.3-astra");
+  const weatherTool: ToolType = {
+    type: "function",
+    definition: {
+      schema: {
+        name: "get_weather",
+        description: "Get the weather for a city",
+        parameters: { type: "object", properties: { city: { type: "string" } }, required: ["city"] },
+      },
+    },
+  };
+
+  it("routes complete and stream requests to /v1/responses with no config at all", async () => {
+    expect(await model.getCompleteChatUrl({})).toBe("https://api.openai.com/v1/responses");
+    expect(await model.getStreamChatUrl({})).toBe("https://api.openai.com/v1/responses");
+  });
+
+  it.each([
+    { reasoningEffort: "low" },
+    { reasoningEffort: "max" },
+    { webSearchTool: true },
+    { webSearchTool: false },
+    { toolChoice: "auto" },
+    { reasoningMode: "pro" },
+  ])("stays on /v1/responses with config %o", async (config) => {
+    expect(await model.getCompleteChatUrl(config as ConfigType, messages, [weatherTool])).toBe("https://api.openai.com/v1/responses");
+    expect(await model.getStreamChatUrl(config as ConfigType, messages, [weatherTool])).toBe("https://api.openai.com/v1/responses");
+  });
+
+  it("sends function tools in the Responses shape with reasoning.effort", async () => {
+    const body = await model.getCompleteChatData({ reasoningEffort: "high", toolChoice: "auto" } as ConfigType, messages, [weatherTool]);
+    expect(body.model).toBe("gpt-6.3-astra");
+    expect(body.reasoning).toEqual({ effort: "high" });
+    expect(body.tools).toEqual([
+      {
+        type: "function",
+        name: "get_weather",
+        description: "Get the weather for a city",
+        parameters: { type: "object", properties: { city: { type: "string" } }, required: ["city"] },
+      },
+    ]);
+    expect(body.tool_choice).toBe("auto");
+    expect(body.input).toBeDefined();
+    expect(body.messages).toBeUndefined();
+    expect(body.reasoning_effort).toBeUndefined();
+  });
+
+  it("transforms a Chat-Completions-shaped request into a Responses payload", async () => {
+    const {
+      modelName,
+      config,
+      messages: parsedMessages,
+    } = model.transformModelRequest({
+      model: "gpt-6.3-astra",
+      messages: [
+        { role: "system", content: "You are terse." },
+        { role: "user", content: "Say hello." },
+      ],
+      reasoning_effort: "max",
+      max_completion_tokens: 2048,
+    });
+    expect(modelName).toBe("gpt-6.3-astra");
+    expect(config.reasoningEffort).toBe("max");
+
+    const body = await model.getCompleteChatData(config, parsedMessages);
+    expect(body.reasoning).toEqual({ effort: "max" });
+    expect(body.max_output_tokens).toBe(2048);
+    expect(body.instructions).toBe("You are terse.");
+    expect(body.input).toEqual([{ type: "message", role: "user", content: [{ type: "input_text", text: "Say hello." }] }]);
+  });
+
+  it("defaults max_output_tokens to the 128000 model max", async () => {
+    const body = await model.getCompleteChatData({ reasoningEffort: "low", maxTokens: 0 } as ConfigType, messages);
+    expect(body.max_output_tokens).toBe(128000);
+  });
+
+  it("never sends reasoning.mode, on complete or stream payloads", async () => {
+    const config = { reasoningEffort: "high", reasoningMode: "pro" } as ConfigType;
+    const complete = await model.getCompleteChatData(config, messages);
+    const stream = await model.getStreamChatData(config, messages);
+    expect(complete.reasoning).toEqual({ effort: "high" });
+    expect(stream.reasoning).toEqual({ effort: "high" });
+    expect(stream.stream).toBe(true);
+    expect(JSON.stringify(complete)).not.toMatch(/"mode"/);
+    expect(JSON.stringify(stream)).not.toMatch(/"mode"/);
+  });
+
+  it("sends no reasoning.mode when only reasoningMode is configured", async () => {
+    const body = await model.getCompleteChatData({ reasoningMode: "pro" } as ConfigType, messages);
+    expect(body.reasoning).toBeUndefined();
+    expect(JSON.stringify(body)).not.toMatch(/"mode"/);
+  });
+
+  it("never emits temperature, top_p or logprobs", async () => {
+    const config = { temperature: 0.2, topP: 0.5, logProbs: true, topLogProbs: 3, reasoningEffort: "xhigh" } as ConfigType;
+    for (const body of [await model.getCompleteChatData(config, messages), await model.getStreamChatData(config, messages)]) {
+      expect(body.temperature).toBeUndefined();
+      expect(body.top_p).toBeUndefined();
+      expect(body.logprobs).toBeUndefined();
+      expect(body.top_logprobs).toBeUndefined();
+      expect(body.reasoning).toEqual({ effort: "xhigh" });
+    }
+  });
+
+  it.each(["low", "medium", "high", "xhigh", "max"])("accepts effort '%s'", async (effort) => {
+    const body = await model.getCompleteChatData({ reasoningEffort: effort } as ConfigType, messages);
+    expect(body.reasoning).toEqual({ effort });
+  });
+
+  it.each(["none", "minimal"])("rejects effort '%s'", async (effort) => {
+    await expect(model.getCompleteChatData({ reasoningEffort: effort } as ConfigType, messages)).rejects.toThrow();
+    await expect(model.getStreamChatData({ reasoningEffort: effort } as ConfigType, messages)).rejects.toThrow();
+  });
+
+  it("parses a mocked Responses API completion with a function call", () => {
+    const parisArguments = JSON.stringify({ city: "Paris" });
+    const result = model.transformCompleteChatResponse({
+      id: "resp_gpt63",
+      object: "response",
+      created_at: 1765400000,
+      model: "gpt-6.3-astra",
+      status: "completed",
+      output: [
+        { id: "rs_1", type: "reasoning", summary: [] },
+        { id: "fc_1", type: "function_call", call_id: "call_1", name: "get_weather", arguments: parisArguments, status: "completed" },
+      ],
+      usage: { input_tokens: 30, output_tokens: 12, total_tokens: 42 },
+      error: null,
+    });
+    expect(result.messages).toHaveLength(1);
+    expect(result.messages[0].role).toBe(AssistantRoleLiteral);
+    expect(result.messages[0].content).toEqual([
+      expect.objectContaining({ modality: "tool-call", id: "call_1", name: "get_weather", arguments: parisArguments }),
+    ]);
+    expect(result.usage).toEqual({ promptTokens: 30, completionTokens: 12, totalTokens: 42 });
   });
 });
 

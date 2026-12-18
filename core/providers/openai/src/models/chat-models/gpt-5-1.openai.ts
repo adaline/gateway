@@ -13,10 +13,12 @@ import {
 } from "./types";
 
 // Specs reference: https://platform.openai.com/docs/models/gpt-5.1 (retrieved 2025-11-17)
+// Deprecated by OpenAI, shutting down 2027-04-01 (still registered until then). OpenAI's deprecations page
+// names gpt-6.2-sol as the replacement (checked 2026-12-18).
 const GPT_5_1Literal = "gpt-5.1";
 const GPT_5_1Description =
   "Flagship GPT-5.1 model for coding and agentic tasks with configurable reasoning effort. \
-  Training data up to September 2024. Deprecated by OpenAI; scheduled shutdown 2027-04-01 (replacement: gpt-6-sol).";
+  Training data up to September 2024. Deprecated by OpenAI; scheduled shutdown 2027-04-01 (replacement: gpt-6.2-sol).";
 
 const GPT_5_1Schema = ChatModelSchema(OpenAIChatModelRoles, OpenAIChatModelWithWebSearchModalitiesEnum).parse({
   name: GPT_5_1Literal,

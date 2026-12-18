@@ -13,6 +13,9 @@ import {
 
 import { OpenAI } from "../../../src";
 
+// The Chat-Completions-by-default model used here is gpt-5.4-mini: gpt-4o, which these tests used before, was
+// unregistered from the openai provider on 2026-12-18 (OpenAI shuts it down 2027-01-14).
+
 // ─── shared fixtures ──────────────────────────────────────────────────────────
 
 const API_KEY = "test-api-key";
@@ -33,7 +36,7 @@ const messages = [systemMsg, userMsg] as unknown as MessageType[];
 const webSearchEnvelope = {
   id: "resp_1",
   object: "response" as const,
-  model: "gpt-4o",
+  model: "gpt-5.4-mini",
   status: "completed" as const,
   output: [
     { id: "ws_1", type: "web_search_call", status: "completed" },
@@ -85,14 +88,14 @@ const proModelEnvelope = {
 describe("OpenAI Responses API — URL routing", () => {
   const provider = new OpenAI();
 
-  it("gpt-4o with webSearchTool=true → URL ends /responses", async () => {
-    const model = provider.chatModel({ modelName: "gpt-4o", apiKey: API_KEY });
+  it("gpt-5.4-mini with webSearchTool=true → URL ends /responses", async () => {
+    const model = provider.chatModel({ modelName: "gpt-5.4-mini", apiKey: API_KEY });
     const url = await model.getCompleteChatUrl({ webSearchTool: true }, messages);
     expect(url).toMatch(/\/responses$/);
   });
 
-  it("gpt-4o without webSearchTool → URL ends /chat/completions", async () => {
-    const model = provider.chatModel({ modelName: "gpt-4o", apiKey: API_KEY });
+  it("gpt-5.4-mini without webSearchTool → URL ends /chat/completions", async () => {
+    const model = provider.chatModel({ modelName: "gpt-5.4-mini", apiKey: API_KEY });
     const url = await model.getCompleteChatUrl({}, messages);
     expect(url).toMatch(/\/chat\/completions$/);
   });
@@ -104,11 +107,11 @@ describe("OpenAI Responses API — URL routing", () => {
   });
 });
 
-// ─── 2. Non-streaming round-trip: gpt-4o + webSearchTool=true ────────────────
+// ─── 2. Non-streaming round-trip: gpt-5.4-mini + webSearchTool=true ────────────────
 
-describe("OpenAI Responses API — non-streaming round-trip (gpt-4o + webSearchTool)", () => {
+describe("OpenAI Responses API — non-streaming round-trip (gpt-5.4-mini + webSearchTool)", () => {
   const provider = new OpenAI();
-  const model = provider.chatModel({ modelName: "gpt-4o", apiKey: API_KEY });
+  const model = provider.chatModel({ modelName: "gpt-5.4-mini", apiKey: API_KEY });
 
   it("getCompleteChatData — instructions, input[0] as user message with input_text, tools contains web_search", async () => {
     const body = await model.getCompleteChatData({ webSearchTool: true }, messages);
@@ -158,11 +161,11 @@ describe("OpenAI Responses API — non-streaming round-trip (gpt-4o + webSearchT
   });
 });
 
-// ─── 3. CC regression: gpt-4o without webSearchTool ─────────────────────────
+// ─── 3. CC regression: gpt-5.4-mini without webSearchTool ─────────────────────────
 
-describe("OpenAI Responses API — CC regression (gpt-4o without webSearchTool)", () => {
+describe("OpenAI Responses API — CC regression (gpt-5.4-mini without webSearchTool)", () => {
   const provider = new OpenAI();
-  const model = provider.chatModel({ modelName: "gpt-4o", apiKey: API_KEY });
+  const model = provider.chatModel({ modelName: "gpt-5.4-mini", apiKey: API_KEY });
 
   it("getCompleteChatData — body.messages defined, body.input undefined", async () => {
     const body = await model.getCompleteChatData({}, messages);
@@ -200,19 +203,19 @@ describe("OpenAI Responses API — pro-model plain-text (gpt-5.2-pro)", () => {
   });
 });
 
-// ─── 5. Streaming round-trip: gpt-4o + webSearchTool=true ────────────────────
+// ─── 5. Streaming round-trip: gpt-5.4-mini + webSearchTool=true ────────────────────
 
-describe("OpenAI Responses API — streaming round-trip (gpt-4o + webSearchTool)", () => {
+describe("OpenAI Responses API — streaming round-trip (gpt-5.4-mini + webSearchTool)", () => {
   const provider = new OpenAI();
-  const model = provider.chatModel({ modelName: "gpt-4o", apiKey: API_KEY });
+  const model = provider.chatModel({ modelName: "gpt-5.4-mini", apiKey: API_KEY });
 
   // 5 SSE data: chunks matching the task specification
   const sseChunks = [
-    `data: ${JSON.stringify({ type: "response.created", response: { id: "resp_stream", object: "response", model: "gpt-4o", status: "in_progress", output: [] } })}\n`,
+    `data: ${JSON.stringify({ type: "response.created", response: { id: "resp_stream", object: "response", model: "gpt-5.4-mini", status: "in_progress", output: [] } })}\n`,
     `data: ${JSON.stringify({ type: "response.output_text.delta", item_id: "msg_1", output_index: 0, content_index: 0, delta: "Paris" })}\n`,
     `data: ${JSON.stringify({ type: "response.output_text.delta", item_id: "msg_1", output_index: 0, content_index: 0, delta: " is the capital." })}\n`,
     `data: ${JSON.stringify({ type: "response.output_text.annotation.added", item_id: "msg_1", output_index: 0, content_index: 0, annotation_index: 0, annotation: { type: "url_citation", start_index: 0, end_index: 5, url: "https://example.com/paris", title: "Paris" } })}\n`,
-    `data: ${JSON.stringify({ type: "response.completed", response: { id: "resp_stream", object: "response", model: "gpt-4o", status: "completed", output: [], usage: { input_tokens: 10, output_tokens: 15, total_tokens: 25 } } })}\n`,
+    `data: ${JSON.stringify({ type: "response.completed", response: { id: "resp_stream", object: "response", model: "gpt-5.4-mini", status: "completed", output: [], usage: { input_tokens: 10, output_tokens: 15, total_tokens: 25 } } })}\n`,
   ];
 
   it("yields ≥2 partial-text, ≥1 partial-search-result, and usage on the final chunk", async () => {

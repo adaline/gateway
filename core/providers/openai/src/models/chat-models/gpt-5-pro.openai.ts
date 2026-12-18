@@ -13,6 +13,8 @@ import {
 } from "./types";
 
 // Specs reference: https://developers.openai.com/api/docs/models/gpt-5-pro (retrieved 2026-06-09)
+// Retired on the OpenAI API 2026-12-11 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-5-pro remains GA until 2027-04-07.
 const GPT_5_ProLiteral = "gpt-5-pro";
 const GPT_5_ProDescription =
   "GPT-5 Pro reasoning variant that allocates additional compute for the most reliable, in-depth answers on complex tasks. \

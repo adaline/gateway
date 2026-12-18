@@ -19,11 +19,6 @@ class Anthropic<C extends Models.BaseChatModelOptionsType, E extends Models.Base
       modelSchema: ChatModelSchemaType;
     }
   > = {
-    [Models.ClaudeSonnet4_520250929Literal]: {
-      model: Models.ClaudeSonnet4_520250929,
-      modelOptions: Models.ClaudeSonnet4_520250929Options,
-      modelSchema: Models.ClaudeSonnet4_520250929Schema,
-    },
     [Models.ClaudeSonnet4_6Literal]: {
       model: Models.ClaudeSonnet4_6,
       modelOptions: Models.ClaudeSonnet4_6Options,

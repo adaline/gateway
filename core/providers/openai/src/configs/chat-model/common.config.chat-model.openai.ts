@@ -199,7 +199,9 @@ const reasoningEffort5_6 = SelectStringConfigItem({
 });
 
 // Reasoning effort for GPT-6 models that always reason (gpt-6-astra, gpt-6.1-sol, gpt-6.2-astra,
-// gpt-6.2-sol): low/medium/high/xhigh/max, default 'medium' — 'none' is rejected.
+// gpt-6.2-sol, gpt-6.3-astra): low/medium/high/xhigh/max, default 'medium' — 'none' is rejected.
+// The gpt-6.3-astra enum was verified against the live API on 2026-12-18 ('none' and 'minimal' are
+// rejected); its default is not published, so it keeps 'medium' like the rest of the family.
 // The GPT-6.2 enums come from secondary sources: the official 6.2 model pages (retrieved
 // 2026-11-20) only state that 'none' is rejected. Re-verify against the docs next sync.
 // See https://developers.openai.com/api/docs/guides/reasoning
@@ -212,10 +214,11 @@ const reasoningEffortLowToMax = SelectStringConfigItem({
   choices: ["low", "medium", "high", "xhigh", "max"],
 });
 
-// GPT-5.6 / GPT-6 reasoning mode: independent of reasoning effort, selects between 'standard'
-// (default) and 'pro' execution. 'pro' handles difficult tasks that can tolerate higher
-// latency and token usage. Confirmed wire param is the nested `reasoning.mode` field,
-// sibling to `reasoning.effort` — see transformConfigResponsesApi's reasoning_mode handling.
+// GPT-5.6 / GPT-6 reasoning mode (not offered on gpt-6.3-astra, which rejects `reasoning.mode`):
+// independent of reasoning effort, selects between 'standard' (default) and 'pro' execution.
+// 'pro' handles difficult tasks that can tolerate higher latency and token usage. Confirmed
+// wire param is the nested `reasoning.mode` field, sibling to `reasoning.effort` — see
+// transformConfigResponsesApi's reasoning_mode handling.
 // See https://developers.openai.com/api/docs/guides/reasoning
 const reasoningMode = SelectStringConfigItem({
   param: "reasoning_mode",

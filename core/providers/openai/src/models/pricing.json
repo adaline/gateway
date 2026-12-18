@@ -79,38 +79,6 @@
       }
     ]
   },
-  "o3-2025-04-16": {
-    "modelName": "o3-2025-04-16",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 2.0,
-            "outputPricePerMillion": 8.0
-          }
-        }
-      }
-    ]
-  },
-  "o3": {
-    "modelName": "o3",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 2.0,
-            "outputPricePerMillion": 8.0
-          }
-        }
-      }
-    ]
-  },
   "gpt-4.1": {
     "modelName": "gpt-4.1",
     "currency": "USD",
@@ -225,22 +193,6 @@
   },
   "gpt-5.2": {
     "modelName": "gpt-5.2",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 1.75,
-            "outputPricePerMillion": 14.0
-          }
-        }
-      }
-    ]
-  },
-  "chatgpt-5.2": {
-    "modelName": "chatgpt-5.2",
     "currency": "USD",
     "tokenRanges": [
       {
@@ -470,6 +422,32 @@
           "base": {
             "inputPricePerMillion": 0.4,
             "outputPricePerMillion": 1.8
+          }
+        }
+      }
+    ]
+  },
+  "gpt-6.3-astra": {
+    "modelName": "gpt-6.3-astra",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": 272000,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 8.0,
+            "outputPricePerMillion": 40.0
+          }
+        }
+      },
+      {
+        "minTokens": 272000,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 16.0,
+            "outputPricePerMillion": 60.0
           }
         }
       }
@@ -726,22 +704,6 @@
           "base": {
             "inputPricePerMillion": 15.0,
             "outputPricePerMillion": 120.0
-          }
-        }
-      }
-    ]
-  },
-  "o3-pro": {
-    "modelName": "o3-pro",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 20.0,
-            "outputPricePerMillion": 80.0
           }
         }
       }

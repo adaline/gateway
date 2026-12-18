@@ -11,7 +11,6 @@ export * from "./claude-opus-4-5-20251101.anthropic";
 export * from "./claude-sonnet-5-5.anthropic";
 export * from "./claude-sonnet-5.anthropic";
 export * from "./claude-sonnet-4-6.anthropic";
-export * from "./claude-sonnet-4-5-20250929.anthropic";
 export * from "./claude-haiku-5-5.anthropic";
 export * from "./claude-haiku-4-5-20251001.anthropic";
 export * from "./types";

@@ -14,7 +14,6 @@ export * from "./gpt5-pro-with-web-search.config.chat-model.openai";
 export * from "./gpt5-with-web-search.config.chat-model.openai";
 export * from "./gpt6-with-web-search.config.chat-model.openai";
 export * from "./o-series.config.chat-model.openai";
-export * from "./o-series-with-web-search.config.chat-model.openai";
 export * from "./o1-series-with-web-search.config.chat-model.openai";
 export * from "./response-format.config.chat-model.openai";
 export * from "./response-schema.config.chat-model.openai";

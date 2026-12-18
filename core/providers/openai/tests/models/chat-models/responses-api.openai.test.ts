@@ -19,7 +19,17 @@ import { OpenAI } from "../../../src";
 import { OpenAIChatModelConfigs } from "../../../src/configs";
 import {
   BaseChatModel,
+  GPT_4_1_MiniSchema,
   GPT_4_1_NanoSchema,
+  GPT_4_1Schema,
+  GPT_4o_2024_08_06Schema,
+  GPT_4o_Mini_2024_07_18Schema,
+  GPT_4o_MiniSchema,
+  GPT_4oSchema,
+  GPT_5_MiniSchema,
+  GPT_5_NanoSchema,
+  GPT_5_ProSchema,
+  GPT_5Schema,
   OpenAIResponsesRequestInputImageContent,
   OpenAIResponsesRequestMessageItem,
 } from "../../../src/models";
@@ -2014,6 +2024,9 @@ describe("registry", () => {
   const provider = new OpenAI();
   const schemas = provider.chatModelSchemas();
 
+  // gpt-4o*, gpt-4.1*, gpt-5, gpt-5-mini, gpt-5-nano and gpt-5-pro are unregistered since 2026-12-18 but their
+  // schemas are retained for @adaline/azure (see azureRetainedSchemas), and still declare web search.
+  // chatgpt-5.2, o3 and o3-2025-04-16 were deleted on 2026-12-18.
   const q2Models = [
     "gpt-4o",
     "gpt-4o-2024-08-06",
@@ -2024,9 +2037,9 @@ describe("registry", () => {
     "gpt-5",
     "gpt-5-mini",
     "gpt-5-nano",
+    "gpt-5-pro",
     "gpt-5.1",
     "gpt-5.2",
-    "chatgpt-5.2",
     "gpt-5.4",
     "gpt-5.4-mini",
     "gpt-5.2-pro",
@@ -2038,9 +2051,9 @@ describe("registry", () => {
     "gpt-6.1-terra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
-    "o3",
-    "o3-2025-04-16",
+    "gpt-6.3-astra",
   ];
+  const deletedModels = ["chatgpt-5.2", "o3", "o3-2025-04-16", "o3-pro"];
 
   // Models that must NOT declare webSearchTool at all (no Responses web_search support).
   const noWebSearchModels = [
@@ -2048,7 +2061,19 @@ describe("registry", () => {
     "gpt-5.3-codex", // codex variant, tool-free
   ];
   // Schemas retired on the OpenAI API but still exported for @adaline/azure.
-  const azureRetainedSchemas: Record<string, ChatModelSchemaType> = { "gpt-4.1-nano": GPT_4_1_NanoSchema };
+  const azureRetainedSchemas: Record<string, ChatModelSchemaType> = {
+    "gpt-4.1-nano": GPT_4_1_NanoSchema,
+    "gpt-4o": GPT_4oSchema,
+    "gpt-4o-2024-08-06": GPT_4o_2024_08_06Schema,
+    "gpt-4o-mini": GPT_4o_MiniSchema,
+    "gpt-4o-mini-2024-07-18": GPT_4o_Mini_2024_07_18Schema,
+    "gpt-4.1": GPT_4_1Schema,
+    "gpt-4.1-mini": GPT_4_1_MiniSchema,
+    "gpt-5": GPT_5Schema,
+    "gpt-5-mini": GPT_5_MiniSchema,
+    "gpt-5-nano": GPT_5_NanoSchema,
+    "gpt-5-pro": GPT_5_ProSchema,
+  };
   const lookupSchema = (literal: string): ChatModelSchemaType => schemas[literal] ?? azureRetainedSchemas[literal];
 
   // CC always-on-search SKUs: they DO declare webSearchTool but stay on the CC path.
@@ -2056,7 +2081,7 @@ describe("registry", () => {
 
   describe("Q2 allowlist — declares webSearchTool + search-result modality", () => {
     it.each(q2Models)("model '%s' declares webSearchTool config key", (literal) => {
-      const schema = schemas[literal];
+      const schema = lookupSchema(literal);
       expect(schema, `schema missing for ${literal}`).toBeDefined();
       expect(schema.config.def.webSearchTool).toBeDefined();
       expect((schema.config.def.webSearchTool as { type: string }).type).toBe("select-boolean");
@@ -2064,19 +2089,34 @@ describe("registry", () => {
     });
 
     it.each(q2Models)("model '%s' webSearchTool defaults to false", (literal) => {
-      const schema = schemas[literal];
+      const schema = lookupSchema(literal);
       expect((schema.config.def.webSearchTool as { default: unknown }).default).toBe(false);
     });
 
     it.each(q2Models)("model '%s' advertises search-result modality", (literal) => {
-      const schema = schemas[literal];
+      const schema = lookupSchema(literal);
       expect(schema.modalities).toContain(SearchResultModalityLiteral);
     });
 
     it.each(q2Models)("model '%s' declares webSearchAllowedDomains, webSearchExternalAccess config keys", (literal) => {
-      const schema = schemas[literal];
+      const schema = lookupSchema(literal);
       expect(schema.config.def.webSearchAllowedDomains).toBeDefined();
       expect(schema.config.def.webSearchExternalAccess).toBeDefined();
+    });
+
+    it("every allowlisted model is either registered or an Azure-retained schema, never both", () => {
+      for (const literal of q2Models) {
+        expect(literal in schemas, `${literal} registered`).toBe(!(literal in azureRetainedSchemas));
+      }
+    });
+
+    it.each(Object.keys(azureRetainedSchemas))("Azure-retained '%s' is not registered with the openai provider", (literal) => {
+      expect(schemas[literal]).toBeUndefined();
+      expect(azureRetainedSchemas[literal].name).toBe(literal);
+    });
+
+    it.each(deletedModels)("deleted model '%s' has no schema", (literal) => {
+      expect(schemas[literal]).toBeUndefined();
     });
   });
 

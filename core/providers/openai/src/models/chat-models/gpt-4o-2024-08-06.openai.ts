@@ -12,6 +12,8 @@ import {
   OpenAIChatModelWithWebSearchModalitiesEnum,
 } from "./types";
 
+// Shuts down on the OpenAI API 2027-01-14 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-4o-2024-08-06 remains GA until 2027-04-14.
 const GPT_4o_2024_08_06Literal = "gpt-4o-2024-08-06";
 const GPT_4o_2024_08_06Description =
   "Latest snapshot of gpt-4o that supports Structured Outputs. Training data up to Oct 2023. \

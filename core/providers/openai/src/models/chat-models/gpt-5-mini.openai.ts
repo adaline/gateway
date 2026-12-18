@@ -12,6 +12,8 @@ import {
   OpenAIChatModelWithWebSearchModalitiesEnum,
 } from "./types";
 
+// Retired on the OpenAI API 2026-12-11 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-5-mini remains GA until 2027-07-13.
 const GPT_5_MiniLiteral = "gpt-5-mini";
 const GPT_5_MiniDescription =
   "Faster, more cost-effective GPT-5 model that balances intelligence and efficiency. \

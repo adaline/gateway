@@ -18,26 +18,6 @@ class OpenAI<C extends Models.BaseChatModelOptionsType, E extends Models.BaseEmb
       modelSchema: ChatModelSchemaType;
     }
   > = {
-    [Models.GPT_4_1Literal]: {
-      model: Models.GPT_4_1,
-      modelOptions: Models.GPT_4_1Options,
-      modelSchema: Models.GPT_4_1Schema,
-    },
-    [Models.GPT_4_1_MiniLiteral]: {
-      model: Models.GPT_4_1_Mini,
-      modelOptions: Models.GPT_4_1_MiniOptions,
-      modelSchema: Models.GPT_4_1_MiniSchema,
-    },
-    [Models.GPT_5Literal]: {
-      model: Models.GPT_5,
-      modelOptions: Models.GPT_5Options,
-      modelSchema: Models.GPT_5Schema,
-    },
-    [Models.GPT_5_ProLiteral]: {
-      model: Models.GPT_5_Pro,
-      modelOptions: Models.GPT_5_ProOptions,
-      modelSchema: Models.GPT_5_ProSchema,
-    },
     [Models.GPT_5_1Literal]: {
       model: Models.GPT_5_1,
       modelOptions: Models.GPT_5_1Options,
@@ -47,11 +27,6 @@ class OpenAI<C extends Models.BaseChatModelOptionsType, E extends Models.BaseEmb
       model: Models.GPT_5_2,
       modelOptions: Models.GPT_5_2Options,
       modelSchema: Models.GPT_5_2Schema,
-    },
-    [Models.ChatGPT_5_2Literal]: {
-      model: Models.ChatGPT_5_2,
-      modelOptions: Models.ChatGPT_5_2Options,
-      modelSchema: Models.ChatGPT_5_2Schema,
     },
     [Models.GPT_5_2_ProLiteral]: {
       model: Models.GPT_5_2_Pro,
@@ -143,55 +118,15 @@ class OpenAI<C extends Models.BaseChatModelOptionsType, E extends Models.BaseEmb
       modelOptions: Models.GPT_6_2_SolOptions,
       modelSchema: Models.GPT_6_2_SolSchema,
     },
-    [Models.GPT_5_MiniLiteral]: {
-      model: Models.GPT_5_Mini,
-      modelOptions: Models.GPT_5_MiniOptions,
-      modelSchema: Models.GPT_5_MiniSchema,
-    },
-    [Models.GPT_5_NanoLiteral]: {
-      model: Models.GPT_5_Nano,
-      modelOptions: Models.GPT_5_NanoOptions,
-      modelSchema: Models.GPT_5_NanoSchema,
-    },
-    [Models.GPT_4o_2024_08_06Literal]: {
-      model: Models.GPT_4o_2024_08_06,
-      modelOptions: Models.GPT_4o_2024_08_06Options,
-      modelSchema: Models.GPT_4o_2024_08_06Schema,
-    },
-    [Models.GPT_4o_MiniLiteral]: {
-      model: Models.GPT_4o_Mini,
-      modelOptions: Models.GPT_4o_MiniOptions,
-      modelSchema: Models.GPT_4o_MiniSchema,
-    },
-    [Models.GPT_4oLiteral]: {
-      model: Models.GPT_4o,
-      modelOptions: Models.GPT_4oOptions,
-      modelSchema: Models.GPT_4oSchema,
+    [Models.GPT_6_3_AstraLiteral]: {
+      model: Models.GPT_6_3_Astra,
+      modelOptions: Models.GPT_6_3_AstraOptions,
+      modelSchema: Models.GPT_6_3_AstraSchema,
     },
     [Models.GPT_5_Search_ApiLiteral]: {
       model: Models.GPT_5_Search_Api,
       modelOptions: Models.GPT_5_Search_ApiOptions,
       modelSchema: Models.GPT_5_Search_ApiSchema,
-    },
-    [Models.GPT_4o_Mini_2024_07_18Literal]: {
-      model: Models.GPT_4o_Mini_2024_07_18,
-      modelOptions: Models.GPT_4o_Mini_2024_07_18Options,
-      modelSchema: Models.GPT_4o_Mini_2024_07_18Schema,
-    },
-    [Models.O3_2025_04_16Literal]: {
-      model: Models.O3_2025_04_16,
-      modelOptions: Models.O3_2025_04_16Options,
-      modelSchema: Models.O3_2025_04_16Schema,
-    },
-    [Models.O3Literal]: {
-      model: Models.O3,
-      modelOptions: Models.O3Options,
-      modelSchema: Models.O3Schema,
-    },
-    [Models.O3ProLiteral]: {
-      model: Models.O3Pro,
-      modelOptions: Models.O3ProOptions,
-      modelSchema: Models.O3ProSchema,
     },
   };
 

@@ -1,7 +1,5 @@
 export * from "./base-chat-model.google";
 export * from "./gemini-2.5-flash-lite.google";
-export * from "./gemini-2.5-flash.google";
-export * from "./gemini-2.5-pro.google";
 export * from "./gemini-3.1-pro-preview-customtools.google";
 export * from "./gemini-3.1-pro-preview.google";
 export * from "./gemini-3.1-flash-lite.google";

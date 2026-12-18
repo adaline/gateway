@@ -12,6 +12,8 @@ import {
   OpenAIChatModelWithWebSearchModalitiesEnum,
 } from "./types";
 
+// Retired on the OpenAI API 2026-12-11 (no longer registered with the openai provider);
+// schema retained for @adaline/azure, where gpt-5 remains GA until 2027-02-09.
 const GPT_5Literal = "gpt-5";
 const GPT_5Description =
   "Most advanced GPT-5 model for complex reasoning and problem-solving tasks. \

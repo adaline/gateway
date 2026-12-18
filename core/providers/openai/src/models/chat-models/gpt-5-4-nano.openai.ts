@@ -13,6 +13,7 @@ import {
 } from "./types";
 
 // Specs reference: https://developers.openai.com/api/docs/models/gpt-5.4-nano (retrieved 2026-06-09)
+// Deprecated by OpenAI, shutting down 2027-04-01 (still registered until then; checked 2026-12-18).
 const GPT_5_4_NanoLiteral = "gpt-5.4-nano";
 const GPT_5_4_NanoDescription =
   "Cheapest, fastest GPT-5.4-class model for simple, high-volume tasks like classification, extraction, and ranking. \
