@@ -1,20 +1,4 @@
 {
-  "deepseek-ai/DeepSeek-V4-Pro-0813": {
-    "modelName": "deepseek-ai/DeepSeek-V4-Pro-0813",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 1.32,
-            "outputPricePerMillion": 3.96
-          }
-        }
-      }
-    ]
-  },
   "deepseek-ai/DeepSeek-V4.1-Flash": {
     "modelName": "deepseek-ai/DeepSeek-V4.1-Flash",
     "currency": "USD",
@@ -42,6 +26,86 @@
           "base": {
             "inputPricePerMillion": 0.3,
             "outputPricePerMillion": 1.2
+          }
+        }
+      }
+    ]
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": {
+    "modelName": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 0.6,
+            "outputPricePerMillion": 2.4
+          }
+        }
+      }
+    ]
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot": {
+    "modelName": "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 0.2,
+            "outputPricePerMillion": 0.8
+          }
+        }
+      }
+    ]
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+    "modelName": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 0.24,
+            "outputPricePerMillion": 0.96
+          }
+        }
+      }
+    ]
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast": {
+    "modelName": "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 0.48,
+            "outputPricePerMillion": 1.92
+          }
+        }
+      }
+    ]
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot": {
+    "modelName": "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 0.06,
+            "outputPricePerMillion": 0.24
           }
         }
       }
@@ -159,22 +223,6 @@
       }
     ]
   },
-  "openai/gpt-oss-120b": {
-    "modelName": "openai/gpt-oss-120b",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 0.15,
-            "outputPricePerMillion": 0.6
-          }
-        }
-      }
-    ]
-  },
   "Prism-ML/Ternary-Bonsai-27B": {
     "modelName": "Prism-ML/Ternary-Bonsai-27B",
     "currency": "USD",
@@ -207,102 +255,6 @@
       }
     ]
   },
-  "Qwen/Qwen3.6-Plus": {
-    "modelName": "Qwen/Qwen3.6-Plus",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 0.5,
-            "outputPricePerMillion": 3
-          }
-        }
-      }
-    ]
-  },
-  "Qwen/Qwen3.7-Max": {
-    "modelName": "Qwen/Qwen3.7-Max",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 2.5,
-            "outputPricePerMillion": 7.5
-          }
-        }
-      }
-    ]
-  },
-  "Qwen/Qwen3.7-Plus": {
-    "modelName": "Qwen/Qwen3.7-Plus",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 0.32,
-            "outputPricePerMillion": 1.28
-          }
-        }
-      }
-    ]
-  },
-  "Qwen/Qwen3.8-Flash": {
-    "modelName": "Qwen/Qwen3.8-Flash",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 0.15,
-            "outputPricePerMillion": 0.47
-          }
-        }
-      }
-    ]
-  },
-  "Qwen/Qwen4-Max": {
-    "modelName": "Qwen/Qwen4-Max",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 1.425,
-            "outputPricePerMillion": 4.275
-          }
-        }
-      }
-    ]
-  },
-  "reflection/Beam-1.0-501B-A23B": {
-    "modelName": "reflection/Beam-1.0-501B-A23B",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 0.4,
-            "outputPricePerMillion": 1.2
-          }
-        }
-      }
-    ]
-  },
   "ricursive-ai/Ripple-65B-Preview": {
     "modelName": "ricursive-ai/Ripple-65B-Preview",
     "currency": "USD",
@@ -314,6 +266,22 @@
           "base": {
             "inputPricePerMillion": 0.2,
             "outputPricePerMillion": 0.6
+          }
+        }
+      }
+    ]
+  },
+  "stepfun-ai/Step-5": {
+    "modelName": "stepfun-ai/Step-5",
+    "currency": "USD",
+    "tokenRanges": [
+      {
+        "minTokens": 0,
+        "maxTokens": null,
+        "prices": {
+          "base": {
+            "inputPricePerMillion": 1,
+            "outputPricePerMillion": 2.7
           }
         }
       }
@@ -351,22 +319,6 @@
       }
     ]
   },
-  "together/Tev1-4B-experimental": {
-    "modelName": "together/Tev1-4B-experimental",
-    "currency": "USD",
-    "tokenRanges": [
-      {
-        "minTokens": 0,
-        "maxTokens": null,
-        "prices": {
-          "base": {
-            "inputPricePerMillion": 0.042,
-            "outputPricePerMillion": 0
-          }
-        }
-      }
-    ]
-  },
   "zai-org/GLM-5.2": {
     "modelName": "zai-org/GLM-5.2",
     "currency": "USD",
@@ -392,8 +344,8 @@
         "maxTokens": null,
         "prices": {
           "base": {
-            "inputPricePerMillion": 1.4,
-            "outputPricePerMillion": 4.4
+            "inputPricePerMillion": 1.26,
+            "outputPricePerMillion": 3.96
           }
         }
       }

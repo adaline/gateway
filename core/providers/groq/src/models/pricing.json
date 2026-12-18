@@ -8,8 +8,8 @@
         "maxTokens": null,
         "prices": {
           "base": {
-            "inputPricePerMillion": 0.075,
-            "outputPricePerMillion": 0.3
+            "inputPricePerMillion": 0.17,
+            "outputPricePerMillion": 0.36
           }
         }
       }
@@ -24,8 +24,8 @@
         "maxTokens": null,
         "prices": {
           "base": {
-            "inputPricePerMillion": 0.15,
-            "outputPricePerMillion": 0.6
+            "inputPricePerMillion": 0.33,
+            "outputPricePerMillion": 0.71
           }
         }
       }
@@ -40,8 +40,8 @@
         "maxTokens": null,
         "prices": {
           "base": {
-            "inputPricePerMillion": 0.075,
-            "outputPricePerMillion": 0.3
+            "inputPricePerMillion": 0.17,
+            "outputPricePerMillion": 0.36
           }
         }
       }
