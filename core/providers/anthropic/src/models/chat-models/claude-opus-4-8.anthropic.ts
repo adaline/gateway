@@ -48,6 +48,9 @@ const ClaudeOpus4_8Options = BaseChatModelOptions;
 type ClaudeOpus4_8OptionsType = z.infer<typeof ClaudeOpus4_8Options>;
 
 class ClaudeOpus4_8 extends BaseChatModel {
+  // Rejects a conversation that ends with an assistant message: "This model does not support assistant message prefill".
+  protected readonly supportsAssistantPrefill = false;
+
   constructor(options: ClaudeOpus4_8OptionsType) {
     super(ClaudeOpus4_8Schema, options);
   }
