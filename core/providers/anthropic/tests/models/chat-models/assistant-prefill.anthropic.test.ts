@@ -27,8 +27,8 @@ const WITHOUT_PREFILL = [
 ];
 // Accept prefill. Confirmed against api.anthropic.com on 2026-12-18.
 const WITH_PREFILL = ["claude-haiku-4-5-20251001", "claude-opus-4-5-20251101"];
-// Not verified, so left passing through: retired on the Anthropic API on 2026-11-30.
-const UNVERIFIED = ["claude-sonnet-4-5-20250929"];
+// Nothing unverified is registered: claude-sonnet-4-5-20250929 was retired on 2026-11-30 and has been removed.
+const UNVERIFIED: string[] = [];
 
 const provider = new Anthropic();
 const createModel = (modelName: string) => provider.chatModel({ modelName, apiKey: "test-api-key" });

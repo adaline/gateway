@@ -15,6 +15,7 @@ import { BaseChatModelAnthropic } from "./base-chat-model.anthropic.bedrock";
 
 // Bedrock model card: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-5.html (retrieved 2026-11-20)
 // Pricing: AWS Bedrock global on-demand rate from the AmazonBedrockFoundationModels offer file (retrieved 2026-11-20); regional endpoints cost 10% more.
+// Legacy since 2026-11-23; extended access from 2027-02-23; EOL 2027-05-23 (AWS model lifecycle page, retrieved 2026-12-18).
 const BedrockClaudeOpus4_520251101Literal = "anthropic.claude-opus-4-5-20251101-v1:0";
 const BedrockClaudeOpus4_520251101Description =
   "Premium model combining maximum intelligence with practical performance. Ideal for complex specialized tasks, professional software engineering, and advanced agents. Training cutoff: August 2025.";
