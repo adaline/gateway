@@ -95,6 +95,14 @@ class BaseChatModel implements ChatModelV1<ChatModelSchemaType> {
   private readonly completeChatUrl: string;
   private readonly streamChatUrl: string;
 
+  /**
+   * Whether the model accepts a conversation that ends with an assistant message ("prefill").
+   * Models from the Claude 4.6 generation onward answer such a request with a 400, so their classes set this to
+   * false and the request is rejected here instead. It defaults to true: a model that has not been verified keeps
+   * passing these requests through unchanged.
+   */
+  protected readonly supportsAssistantPrefill: boolean = true;
+
   constructor(modelSchema: ChatModelSchemaType, options: BaseChatModelOptionsType) {
     const parsedOptions = BaseChatModelOptions.parse(options);
     this.modelSchema = modelSchema;
@@ -674,6 +682,21 @@ class BaseChatModel implements ChatModelV1<ChatModelSchemaType> {
       throw new InvalidMessagesError({
         info: `Invalid message 'role' for model : ${this.modelName}`,
         cause: new Error(`model : '${this.modelName}' requires first message to be from user`),
+      });
+    }
+
+    // Anthropic: "This model does not support assistant message prefill. The conversation must end with a user message."
+    // Tool results are sent with the user role by this provider, so a conversation ending in a tool result is fine.
+    // The messages themselves are never rewritten: the caller decides how to end the conversation.
+    if (
+      !this.supportsAssistantPrefill &&
+      nonSystemMessages[nonSystemMessages.length - 1].role === this.modelSchema.roles[AssistantRoleLiteral]
+    ) {
+      throw new InvalidMessagesError({
+        info: `Invalid message 'role' for model : ${this.modelName}`,
+        cause: new Error(
+          `model : '${this.modelName}' does not support assistant message prefill, the conversation must end with a user or tool-result message`
+        ),
       });
     }
 

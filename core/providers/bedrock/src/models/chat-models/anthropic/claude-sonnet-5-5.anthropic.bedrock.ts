@@ -51,6 +51,9 @@ const BedrockClaudeSonnet5_5Options = BaseChatModelOptions;
 type BedrockClaudeSonnet5_5OptionsType = z.infer<typeof BedrockClaudeSonnet5_5Options>;
 
 class BedrockClaudeSonnet5_5 extends BaseChatModelAnthropic {
+  // Rejects a conversation that ends with an assistant message: "This model does not support assistant message prefill".
+  protected readonly supportsAssistantPrefill = false;
+
   constructor(options: BedrockClaudeSonnet5_5OptionsType) {
     super(BedrockClaudeSonnet5_5Schema, options);
   }
