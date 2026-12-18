@@ -1204,6 +1204,32 @@ describe("BaseChatModel", () => {
       expect(model.transformMessages(messages)).toEqual(expected);
     });
 
+    // A raw base64 string is not a URL: OpenAI answers "Failed to download file. File URL is invalid."
+    it("should build a data URL for a User message with raw base64 that has no data: prefix", () => {
+      const messages: MessageType[] = [
+        {
+          role: UserRoleLiteral,
+          content: [
+            {
+              modality: ImageModalityLiteral,
+              value: { type: "base64", base64: "iVBORw0KGgoAAAANS==", mediaType: "jpeg" },
+              detail: "high",
+            },
+          ],
+        },
+      ];
+
+      const expected: OpenAIChatRequestType = {
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "image_url", image_url: { url: "data:image/jpeg;base64,iVBORw0KGgoAAAANS==", detail: "high" } }],
+          },
+        ],
+      };
+      expect(model.transformMessages(messages)).toEqual(expected);
+    });
+
     it("should correctly transform a User message with mixed text and image content", () => {
       const messages: MessageType[] = [
         {
