@@ -1,5 +1,12 @@
 # @adaline/vertex
 
+## 1.17.1
+
+### Patch Changes
+
+- Updated dependencies [da5d4a6]
+  - @adaline/google@1.21.0
+
 ## 1.17.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @adaline/custom
 
+## 1.7.17
+
+### Patch Changes
+
+- Updated dependencies [1ea6fc1]
+- Updated dependencies [da5d4a6]
+  - @adaline/openai@1.25.0
+
 ## 1.7.16
 
 ### Patch Changes
