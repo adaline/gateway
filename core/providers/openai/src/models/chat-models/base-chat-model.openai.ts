@@ -37,6 +37,8 @@ import {
   createSearchResultContent,
   createTextContent,
   createToolCallContent,
+  ImageContentDetailsLiteralType,
+  ImageContentValueType,
   ImageModalityLiteral,
   Message,
   MessageType,
@@ -79,6 +81,24 @@ const BaseChatModelOptions = z.object({
   forceResponsesApi: z.boolean().optional(),
 });
 type BaseChatModelOptionsType = z.infer<typeof BaseChatModelOptions>;
+
+/**
+ * The URL OpenAI expects for an image: the URL itself, or a base64 data URL.
+ * Callers pass base64 images either as a full data URL or as raw base64, so the prefix is added when missing;
+ * a raw base64 string is rejected by both Chat Completions and the Responses API.
+ */
+const toOpenAIImageUrl = (value: ImageContentValueType): string => {
+  if (value.type === UrlImageContentTypeLiteral) return value.url;
+  return value.base64.startsWith("data:") ? value.base64 : `data:image/${value.mediaType};base64,${value.base64}`;
+};
+
+/**
+ * The Responses API accepts `low`, `high`, `auto` and `original` for an image's `detail` and rejects anything else.
+ * The gateway's `medium` has no equivalent, so it is sent as `auto`, which lets the model choose.
+ */
+const toResponsesApiImageDetail = (detail: ImageContentDetailsLiteralType): "low" | "high" | "auto" => {
+  return detail === "medium" ? "auto" : detail;
+};
 
 class BaseChatModel implements ChatModelV1<ChatModelSchemaType> {
   readonly version = "v1" as const;
@@ -581,7 +601,7 @@ class BaseChatModel implements ChatModelV1<ChatModelSchemaType> {
               imageContent.push({
                 type: "image_url",
                 image_url: {
-                  url: content.value.type === "url" ? content.value.url : content.value.base64,
+                  url: toOpenAIImageUrl(content.value),
                   detail: content.detail,
                 },
               });
@@ -1265,13 +1285,12 @@ class BaseChatModel implements ChatModelV1<ChatModelSchemaType> {
             if (content.modality === TextModalityLiteral) {
               contentParts.push({ type: "input_text", text: content.value });
             } else if (content.modality === ImageModalityLiteral) {
-              const url = content.value.type === "url" ? content.value.url : (content.value as Base64ImageContentValueType).base64;
+              // `image_url` is a plain string here and `detail` is its sibling; the nested
+              // `{ url, detail }` object is the Chat Completions shape and is rejected by this API.
               contentParts.push({
                 type: "input_image",
-                image_url: {
-                  url,
-                  detail: content.detail,
-                },
+                image_url: toOpenAIImageUrl(content.value),
+                detail: toResponsesApiImageDetail(content.detail),
               });
             } else {
               throw new InvalidMessagesError({

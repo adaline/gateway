@@ -17,7 +17,12 @@ import {
 
 import { OpenAI } from "../../../src";
 import { OpenAIChatModelConfigs } from "../../../src/configs";
-import { BaseChatModel, GPT_4_1_NanoSchema } from "../../../src/models";
+import {
+  BaseChatModel,
+  GPT_4_1_NanoSchema,
+  OpenAIResponsesRequestInputImageContent,
+  OpenAIResponsesRequestMessageItem,
+} from "../../../src/models";
 
 // ─── Test Roles & Modalities ───────────────────────────────────────────────────
 
@@ -423,28 +428,144 @@ describe("request body — Responses path", () => {
     expect(body.input[0].content).toEqual([{ type: "input_text", text: "Hello world" }]);
   });
 
-  it("emits user URL image as input_image with image_url.url and image_url.detail", async () => {
-    const messages = [makeUserUrlImageMessage("https://example.com/photo.jpg", "auto")];
-    const body = (await model.getCompleteChatData({ webSearchTool: true }, messages)) as {
-      input: { type: string; content?: { type: string; image_url?: { url: string; detail: string } }[] }[];
-    };
-    expect(body.input[0].type).toBe("message");
-    const part = body.input[0].content?.[0];
-    expect(part?.type).toBe("input_image");
-    expect(part?.image_url?.url).toBe("https://example.com/photo.jpg");
-    expect(part?.image_url?.detail).toBe("auto");
+  // The Responses API takes `image_url` as a plain string with `detail` beside it. The nested
+  // `{ url, detail }` object is the Chat Completions shape; sending it here is a 400 from OpenAI.
+  describe("user images", () => {
+    type ImagePart = { type: string; text?: string; image_url?: unknown; detail?: string };
+    type Body = { stream?: boolean; input: { type: string; role?: string; content?: ImagePart[] }[] };
+
+    const RAW_BASE64 = "iVBORw0KGgoAAAANS==";
+
+    it("emits a URL image as input_image with a string image_url and a sibling detail", async () => {
+      const messages = [makeUserUrlImageMessage("https://example.com/photo.jpg", "auto")];
+      const body = (await model.getCompleteChatData({ webSearchTool: true }, messages)) as Body;
+
+      expect(body.input[0].type).toBe("message");
+      expect(body.input[0].content).toEqual([{ type: "input_image", image_url: "https://example.com/photo.jpg", detail: "auto" }]);
+    });
+
+    it("passes a base64 image given as a data URL through unchanged", async () => {
+      const dataUrl = `data:image/png;base64,${RAW_BASE64}`;
+      const body = (await model.getCompleteChatData({ webSearchTool: true }, [makeUserBase64ImageMessage(dataUrl, "png")])) as Body;
+
+      expect(body.input[0].content).toEqual([{ type: "input_image", image_url: dataUrl, detail: "auto" }]);
+    });
+
+    it.each(["png", "jpeg", "webp", "gif"] as const)("builds a data URL when a %s image is passed as raw base64", async (mediaType) => {
+      const body = (await model.getCompleteChatData({ webSearchTool: true }, [makeUserBase64ImageMessage(RAW_BASE64, mediaType)])) as Body;
+
+      expect(body.input[0].content).toEqual([
+        { type: "input_image", image_url: `data:image/${mediaType};base64,${RAW_BASE64}`, detail: "auto" },
+      ]);
+    });
+
+    // OpenAI accepts low, high, auto and original. The gateway's "medium" has no equivalent and is sent as "auto".
+    it.each([
+      ["low", "low"],
+      ["high", "high"],
+      ["auto", "auto"],
+      ["medium", "auto"],
+    ] as const)("sends detail %s as %s", async (detail, expected) => {
+      const messages = [makeUserUrlImageMessage("https://example.com/photo.jpg", detail)];
+      const body = (await model.getCompleteChatData({ webSearchTool: true }, messages)) as Body;
+
+      expect(body.input[0].content?.[0].detail).toBe(expected);
+    });
+
+    it("keeps text and an image from the same message as separate parts, in order", async () => {
+      const messages = [
+        {
+          role: UserRoleLiteral,
+          content: [
+            { modality: TextModalityLiteral, value: "What is in this image?" },
+            {
+              modality: ImageModalityLiteral,
+              detail: "high" as const,
+              value: { type: "url" as const, url: "https://example.com/photo.jpg" },
+            },
+            { modality: TextModalityLiteral, value: "Answer in one word." },
+          ],
+        },
+      ];
+      const body = (await model.getCompleteChatData({ webSearchTool: true }, messages)) as Body;
+
+      expect(body.input).toHaveLength(1);
+      expect(body.input[0].content).toEqual([
+        { type: "input_text", text: "What is in this image?" },
+        { type: "input_image", image_url: "https://example.com/photo.jpg", detail: "high" },
+        { type: "input_text", text: "Answer in one word." },
+      ]);
+    });
+
+    it("emits the same image part in the streaming request body", async () => {
+      const messages = [makeUserBase64ImageMessage(RAW_BASE64, "jpeg")];
+      const body = (await model.getStreamChatData({ webSearchTool: true }, messages)) as Body;
+
+      expect(body.stream).toBe(true);
+      expect(body.input[0].content).toEqual([{ type: "input_image", image_url: `data:image/jpeg;base64,${RAW_BASE64}`, detail: "auto" }]);
+    });
+
+    it("emits the same image part for a model that only supports the Responses API", async () => {
+      const responsesOnlyModel = makeModel({ forceResponsesApi: true });
+      const messages = [makeUserUrlImageMessage("https://example.com/photo.jpg", "low")];
+
+      const complete = (await responsesOnlyModel.getCompleteChatData({}, messages)) as Body;
+      const stream = (await responsesOnlyModel.getStreamChatData({}, messages)) as Body;
+
+      const expected = [{ type: "input_image", image_url: "https://example.com/photo.jpg", detail: "low" }];
+      expect(complete.input[0].content).toEqual(expected);
+      expect(stream.input[0].content).toEqual(expected);
+    });
+
+    it("emits a request that the exported Responses request schema accepts", async () => {
+      const messages = [makeUserBase64ImageMessage(RAW_BASE64, "png")];
+      const body = (await model.getCompleteChatData({ webSearchTool: true }, messages)) as Body;
+
+      expect(OpenAIResponsesRequestMessageItem.safeParse(body.input[0]).success).toBe(true);
+    });
   });
 
-  it("emits user base64 image as input_image with data URI in image_url.url", async () => {
-    const base64Url = "data:image/png;base64,iVBORw0KGgoAAAANS==";
-    const messages = [makeUserBase64ImageMessage(base64Url, "png")];
-    const body = (await model.getCompleteChatData({ webSearchTool: true }, messages)) as {
-      input: { content?: { type: string; image_url?: { url: string; detail: string } }[] }[];
-    };
-    const part = body.input[0].content?.[0];
-    expect(part?.type).toBe("input_image");
-    expect(part?.image_url?.url).toBe(base64Url);
-    expect(part?.image_url?.url.startsWith("data:")).toBe(true);
+  // Requests logged by earlier versions carry the old object shape and are still read back through this schema.
+  describe("OpenAIResponsesRequestInputImageContent", () => {
+    it("accepts the Responses API shape", () => {
+      const part = { type: "input_image", image_url: "https://example.com/photo.jpg", detail: "original" };
+
+      expect(OpenAIResponsesRequestInputImageContent.parse(part)).toEqual(part);
+    });
+
+    it("accepts an image referenced by file_id, and one with no detail", () => {
+      expect(OpenAIResponsesRequestInputImageContent.safeParse({ type: "input_image", file_id: "file_123" }).success).toBe(true);
+      expect(
+        OpenAIResponsesRequestInputImageContent.safeParse({ type: "input_image", image_url: "data:image/png;base64,AAAA" }).success
+      ).toBe(true);
+    });
+
+    it("normalises the old object shape to the Responses API shape", () => {
+      const legacy = { type: "input_image", image_url: { url: "https://example.com/photo.jpg", detail: "low" } };
+
+      expect(OpenAIResponsesRequestInputImageContent.parse(legacy)).toEqual({
+        type: "input_image",
+        image_url: "https://example.com/photo.jpg",
+        detail: "low",
+      });
+    });
+
+    it("normalises the old object shape when it has no detail", () => {
+      const legacy = { type: "input_image", image_url: { url: "https://example.com/photo.jpg" } };
+
+      expect(OpenAIResponsesRequestInputImageContent.parse(legacy)).toEqual({
+        type: "input_image",
+        image_url: "https://example.com/photo.jpg",
+      });
+    });
+
+    it("rejects an image_url that is neither a string nor the old object shape, and an unknown detail", () => {
+      expect(OpenAIResponsesRequestInputImageContent.safeParse({ type: "input_image", image_url: 42 }).success).toBe(false);
+      expect(OpenAIResponsesRequestInputImageContent.safeParse({ type: "input_image", image_url: { href: "x" } }).success).toBe(false);
+      expect(
+        OpenAIResponsesRequestInputImageContent.safeParse({ type: "input_image", image_url: "https://x", detail: "medium" }).success
+      ).toBe(false);
+    });
   });
 
   it("emits assistant text as output_text content part", async () => {

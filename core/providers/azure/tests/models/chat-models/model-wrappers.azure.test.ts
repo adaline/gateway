@@ -8,6 +8,7 @@ import {
   GPT_6_SolSchema as OpenAI_GPT_6_SolSchema,
 } from "@adaline/openai";
 import { ChatModelSchemaType } from "@adaline/provider";
+import { MessageType } from "@adaline/types";
 
 import * as AzureModels from "../../../src/models";
 
@@ -59,6 +60,52 @@ describe("Azure GPT-6 wrappers", () => {
     expect(await model.getStreamChatUrl({})).toBe(expected);
     const existing = new AzureModels.GPT_5_4_Pro(options);
     expect(await existing.getCompleteChatUrl({})).toBe(expected);
+  });
+
+  // The wrappers reuse the @adaline/openai request builders, so an image must reach Azure in the shape each API
+  // accepts: a string `image_url` with a sibling `detail` on the Responses API, the nested object on Chat Completions.
+  describe("image inputs", () => {
+    const RAW_BASE64 = "iVBORw0KGgoAAAANS==";
+    const messages: MessageType[] = [
+      {
+        role: "user",
+        content: [
+          { modality: "text", value: "What is in this image?" },
+          { modality: "image", detail: "high", value: { type: "base64", base64: RAW_BASE64, mediaType: "png" } },
+        ],
+      },
+    ];
+
+    it.each([{ webSearchTool: true }, { reasoningMode: "standard" }])(
+      "gpt-6-astra sends Responses API image parts when routed there by %o",
+      async (config) => {
+        const model = new AzureModels.GPT_6_Astra(options);
+
+        expect(await model.getCompleteChatUrl(config)).toBe(
+          "https://test-resource.openai.azure.com/openai/deployments/my-deployment/responses"
+        );
+        const complete = (await model.getCompleteChatData(config, messages)) as { input: { content: unknown[] }[] };
+        const stream = (await model.getStreamChatData(config, messages)) as { stream: boolean; input: { content: unknown[] }[] };
+
+        const expected = [
+          { type: "input_text", text: "What is in this image?" },
+          { type: "input_image", image_url: `data:image/png;base64,${RAW_BASE64}`, detail: "high" },
+        ];
+        expect(complete.input[0].content).toEqual(expected);
+        expect(stream.stream).toBe(true);
+        expect(stream.input[0].content).toEqual(expected);
+      }
+    );
+
+    it("gpt-6-astra keeps the Chat Completions image shape on its default route, with a data URL", async () => {
+      const model = new AzureModels.GPT_6_Astra(options);
+      const body = (await model.getCompleteChatData({}, messages)) as { messages: { content: unknown[] }[] };
+
+      expect(body.messages[0].content).toEqual([
+        { type: "text", text: "What is in this image?" },
+        { type: "image_url", image_url: { url: `data:image/png;base64,${RAW_BASE64}`, detail: "high" } },
+      ]);
+    });
   });
 
   it("does not wrap gpt-6.2-astra or gpt-6.2-sol (no Azure price meters yet)", () => {

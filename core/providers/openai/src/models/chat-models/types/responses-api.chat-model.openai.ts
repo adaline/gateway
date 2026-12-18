@@ -8,13 +8,29 @@ const OpenAIResponsesRequestInputTextContent = z.object({
 });
 type OpenAIResponsesRequestInputTextContentType = z.infer<typeof OpenAIResponsesRequestInputTextContent>;
 
-const OpenAIResponsesRequestInputImageContent = z.object({
-  type: z.literal("input_image"),
-  image_url: z.object({
-    url: z.string(),
-    detail: z.enum(["low", "high", "auto"]).optional(),
-  }),
-});
+// Before @adaline/openai 1.24.1 the gateway wrote image parts in the Chat Completions shape,
+// `image_url: { url, detail }`, which the Responses API rejects. Requests logged by those versions are
+// still read back through this schema, so that shape is normalised to the real one before validation.
+const normalizeLegacyInputImageContent = (part: unknown): unknown => {
+  if (typeof part !== "object" || part === null) return part;
+  const legacy = (part as { image_url?: unknown }).image_url;
+  if (typeof legacy !== "object" || legacy === null) return part;
+  const { url, detail } = legacy as { url?: unknown; detail?: unknown };
+  // Only the old `{ url, detail }` object is rewritten; anything else is left for validation to reject.
+  if (typeof url !== "string") return part;
+  return { ...part, image_url: url, ...(detail !== undefined ? { detail } : {}) };
+};
+
+const OpenAIResponsesRequestInputImageContent = z.preprocess(
+  normalizeLegacyInputImageContent,
+  z.object({
+    type: z.literal("input_image"),
+    // A fully qualified URL, or a base64 image as a data URL. Either this or `file_id` identifies the image.
+    image_url: z.string().nullable().optional(),
+    file_id: z.string().nullable().optional(),
+    detail: z.enum(["low", "high", "auto", "original"]).optional(),
+  })
+);
 type OpenAIResponsesRequestInputImageContentType = z.infer<typeof OpenAIResponsesRequestInputImageContent>;
 
 const OpenAIResponsesRequestInputFileContent = z.object({
