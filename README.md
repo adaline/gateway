@@ -114,7 +114,7 @@ async function runCompleteChat() {
     messages,
     tools: [],
   });
-  console.log(completeChat.provider.request); // HTTP Request sent to Provider
+  console.log(completeChat.provider.request); // Provider endpoint and body, with headers and URL parameters omitted
   console.log(completeChat.provider.response); // HTTP Response from Provider
   console.log(completeChat.cached); // Whether the response was cached
   console.log(completeChat.latencyInMs); // Latency in milliseconds

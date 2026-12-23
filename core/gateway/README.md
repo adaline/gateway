@@ -45,6 +45,10 @@ import { Gateway } from "@adaline/gateway";
 const gateway = new Gateway();
 ```
 
+`completeChat` and `getEmbeddings` cache responses by default. The cache key includes the model, input, provider URL, body, and headers, including `options.customHeaders`. Each call gets its own `metadataForCallbacks`. The returned `provider.request` includes the body and endpoint with an empty headers object and no URL credentials, query, or fragment.
+
+If your HTTP client adds credentials after the Gateway builds the request, use a separate cache per tenant or set `options.enableCache` to `false`.
+
 ### Create a provider object
 
 Provider object stores the types/information about all the models within that provider. It exposes the list of all the chat `openai.chatModelLiterals()` and embedding `openai.embeddingModelLiterals()` models.

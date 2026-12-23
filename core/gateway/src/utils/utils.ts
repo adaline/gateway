@@ -3,8 +3,31 @@ import sha256 from "crypto-js/sha256.js";
 import { GatewayError } from "../errors/errors";
 import { HttpClientError, HttpRequestError } from "../plugins/http-client/http-client.error";
 
-const getCacheKeyHash = (prefix: string, object: object): string => {
-  return sha256(prefix + JSON.stringify(object)).toString();
+type ProviderRequest = {
+  url: string;
+  headers: Record<string, string>;
+  data: Record<string, unknown>;
+};
+
+const getCacheKeyHash = (operation: string, model: string, input: object, providerRequest: ProviderRequest): string => {
+  // Hash the complete request after header overrides. Only the digest reaches the cache.
+  return sha256(JSON.stringify({ operation, model, input, providerRequest })).toString();
+};
+
+const getProviderRequestDetails = ({ url, data }: ProviderRequest) => {
+  // Providers can authenticate through arbitrary headers or URL parameters.
+  const { origin, pathname } = new URL(url);
+  return { url: origin + pathname, headers: {}, data };
+};
+
+const cloneCacheEntry = <T>(value: T): T | undefined => {
+  try {
+    return structuredClone(value);
+  } catch {
+    // Custom models and HTTP clients can return values that cannot be cloned.
+    // Skip caching those values instead of retrying a successful provider call.
+    return undefined;
+  }
 };
 
 const castToError = (err: any): GatewayError => {
@@ -128,10 +151,12 @@ const defaultShouldRetry = (status: number) => {
 export {
   calcRateLimitRetryTimeout,
   castToError,
+  cloneCacheEntry,
   debug,
   defaultShouldRetry,
   delay,
   getCacheKeyHash,
+  getProviderRequestDetails,
   isRunningInBrowser,
   safelyInvokeCallbacks,
   type Prettify,

@@ -2,7 +2,14 @@ import { Context, context, Span, SpanStatusCode } from "@opentelemetry/api";
 
 import { GatewayError } from "../../errors/errors";
 import { HttpClient, HttpRequestError, LoggerManager, TelemetryManager } from "../../plugins";
-import { castToError, getCacheKeyHash, isRunningInBrowser, safelyInvokeCallbacks } from "../../utils";
+import {
+  castToError,
+  cloneCacheEntry,
+  getCacheKeyHash,
+  getProviderRequestDetails,
+  isRunningInBrowser,
+  safelyInvokeCallbacks,
+} from "../../utils";
 import {
   GetEmbeddingsCallbackType,
   GetEmbeddingsHandlerRequest,
@@ -18,7 +25,6 @@ async function handleGetEmbeddings(
   const logger = LoggerManager.getLogger();
   const _handleGetEmbeddings = async (span?: Span) => {
     logger?.debug("handleGetEmbeddings invoked");
-    logger?.debug("handleGetEmbeddings request: ", { request });
     const data = GetEmbeddingsHandlerRequest.parse(request);
     const callbacks = request.callbacks || [];
     const handlerTelemetryContext = context.active();
@@ -55,13 +61,18 @@ async function handleGetEmbeddings(
         };
       }
 
-      logger?.debug("handleGetEmbeddings providerRequest: ", { providerRequest });
-      const cacheKey = getCacheKeyHash(`get-embeddings:${providerRequest.url}:${data.model.modelSchema.name}`, providerData);
-      if (data.enableCache) {
+      const requestDetails = getProviderRequestDetails(providerRequest);
+      const cacheKey = data.enableCache
+        ? getCacheKeyHash("get-embeddings", data.model.modelSchema.name, providerData, providerRequest)
+        : undefined;
+      if (cacheKey) {
         logger?.debug("handleGetEmbeddings checking cache");
-        const cachedResponse = await request.cache.get(cacheKey);
+        const cachedResponse = cloneCacheEntry(await request.cache.get(cacheKey));
         if (cachedResponse) {
           cachedResponse.cached = true;
+          cachedResponse.request = providerData;
+          cachedResponse.provider.request = requestDetails;
+          cachedResponse.metadataForCallbacks = request.metadataForCallbacks;
           logger?.debug("handleGetEmbeddings cached hit");
           span?.setAttribute("cached", true);
           span?.setStatus({ code: SpanStatusCode.OK });
@@ -93,19 +104,20 @@ async function handleGetEmbeddings(
         response: data.model.transformGetEmbeddingsResponse(providerResponse.data),
         cached: false,
         latencyInMs,
-        metadataForCallbacks: request.metadataForCallbacks,
         provider: {
-          request: providerRequest,
+          request: requestDetails,
           response: providerResponse,
         },
       };
 
       logger?.debug("handleGetEmbeddings response: ", { response });
-      if (data.enableCache) {
-        await request.cache.set(cacheKey, response);
+      const entry = cacheKey && cloneCacheEntry(response);
+      if (cacheKey && entry) {
+        await request.cache.set(cacheKey, entry);
         logger?.debug("handleGetEmbeddings response cached");
       }
 
+      response.metadataForCallbacks = request.metadataForCallbacks;
       span?.setAttribute("cached", false);
       span?.setStatus({ code: SpanStatusCode.OK });
       safelyInvokeCallbacks<GetEmbeddingsCallbackType, keyof GetEmbeddingsCallbackType>(
