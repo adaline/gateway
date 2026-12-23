@@ -3,8 +3,115 @@ import sha256 from "crypto-js/sha256.js";
 import { GatewayError } from "../errors/errors";
 import { HttpClientError, HttpRequestError } from "../plugins/http-client/http-client.error";
 
-const getCacheKeyHash = (prefix: string, object: object): string => {
-  return sha256(prefix + JSON.stringify(object)).toString();
+type ProviderRequest = {
+  url: string;
+  headers: Record<string, string>;
+  data: Record<string, unknown>;
+};
+
+const canonicalizeValue = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeValue);
+  }
+  if (value !== null && typeof value === "object") {
+    if (typeof (value as { toJSON?: unknown }).toJSON === "function") {
+      return canonicalizeValue((value as { toJSON: () => unknown }).toJSON());
+    }
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const entry = (value as Record<string, unknown>)[key];
+      if (entry !== undefined) {
+        sorted[key] = canonicalizeValue(entry);
+      }
+    }
+    return sorted;
+  }
+  return value;
+};
+
+const mergeHeaders = (base: Record<string, string>, overrides?: Record<string, string>): Record<string, string> => {
+  const result: Record<string, string> = {};
+  const keyByLower = new Map<string, string>();
+  const apply = (entries: Record<string, string>) => {
+    for (const [key, value] of Object.entries(entries)) {
+      if (value === undefined) continue;
+      const lower = key.toLowerCase();
+      const existingKey = keyByLower.get(lower);
+      if (existingKey && existingKey !== key) {
+        delete result[existingKey];
+      }
+      result[key] = value;
+      keyByLower.set(lower, key);
+    }
+  };
+  apply(base);
+  if (overrides) {
+    apply(overrides);
+  }
+  return result;
+};
+
+const normalizeHeadersForCacheKey = (headers: Record<string, string>): Record<string, string> => {
+  const normalized: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    if (value !== undefined) {
+      normalized[key.toLowerCase()] = value;
+    }
+  }
+  return canonicalizeValue(normalized) as Record<string, string>;
+};
+
+const getCacheKeyHash = (operation: string, model: string, input: object, providerRequest: ProviderRequest): string | undefined => {
+  try {
+    // Hash the complete canonicalized request after header overrides. Only the digest reaches the cache.
+    const serialized = JSON.stringify(
+      canonicalizeValue({
+        operation,
+        model,
+        input,
+        providerRequest: {
+          url: providerRequest.url,
+          headers: normalizeHeadersForCacheKey(providerRequest.headers),
+          data: providerRequest.data,
+        },
+      })
+    );
+    return sha256(serialized).toString();
+  } catch {
+    return undefined;
+  }
+};
+
+const sanitizeUrl = (url: string): string => {
+  try {
+    const parsed = new URL(url);
+    return parsed.origin === "null" ? parsed.pathname : `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    if (url.startsWith("//")) {
+      try {
+        const parsed = new URL(`https:${url}`);
+        return `//${parsed.host}${parsed.pathname}`;
+      } catch {
+        // Fall through to strip query and fragment.
+      }
+    }
+    return url.split(/[?#]/, 1)[0];
+  }
+};
+
+const getProviderRequestDetails = ({ url, data }: ProviderRequest) => {
+  // Providers can authenticate through arbitrary headers or URL parameters.
+  return { url: sanitizeUrl(url), headers: {}, data };
+};
+
+const cloneCacheEntry = <T>(value: T): T | undefined => {
+  try {
+    return structuredClone(value);
+  } catch {
+    // Custom models and HTTP clients can return values that cannot be cloned.
+    // Skip caching those values instead of retrying a successful provider call.
+    return undefined;
+  }
 };
 
 const castToError = (err: any): GatewayError => {
@@ -128,11 +235,14 @@ const defaultShouldRetry = (status: number) => {
 export {
   calcRateLimitRetryTimeout,
   castToError,
+  cloneCacheEntry,
   debug,
   defaultShouldRetry,
   delay,
   getCacheKeyHash,
+  getProviderRequestDetails,
   isRunningInBrowser,
+  mergeHeaders,
   safelyInvokeCallbacks,
   type Prettify,
 };

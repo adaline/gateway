@@ -122,7 +122,6 @@ class Gateway {
 
   async completeChat(request: GatewayCompleteChatRequestType): Promise<CompleteChatHandlerResponseType> {
     this.logger?.info("gateway.completeChat invoked");
-    this.logger?.debug("request: ", { request });
     const data = GatewayCompleteChatRequest.parse(request);
     const modelName = data.model.modelSchema.name;
     // const counter = this.meter.createCounter("completeChat.counter");
@@ -166,6 +165,7 @@ class Gateway {
         messages: data.messages,
         tools: data.tools,
         enableCache: data.options?.enableCache ?? true,
+        customHeaders: data.options?.customHeaders,
         callbacks: this.options.completeChatCallbacks,
         metadataForCallbacks: data.options?.metadataForCallbacks,
       },
@@ -215,7 +215,6 @@ class Gateway {
 
   async getEmbeddings(request: GatewayGetEmbeddingsRequestType): Promise<GetEmbeddingsHandlerResponseType> {
     this.logger?.info("gateway.getEmbeddings invoked");
-    this.logger?.debug("request: ", { request });
     const data = GatewayGetEmbeddingsRequest.parse(request);
     const modelName = data.model.modelSchema.name;
     return await this.tracer.startActiveSpan("get-embeddings", async (span: Span) => {
@@ -255,6 +254,7 @@ class Gateway {
         config: data.config,
         embeddingRequests: data.embeddingRequests,
         enableCache: data.options?.enableCache ?? true,
+        customHeaders: data.options?.customHeaders,
         callbacks: this.options.getEmbeddingsCallbacks,
         metadataForCallbacks: data.options?.metadataForCallbacks,
       },

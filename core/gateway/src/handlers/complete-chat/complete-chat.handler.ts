@@ -2,7 +2,15 @@ import { Context, context, Span, SpanStatusCode } from "@opentelemetry/api";
 
 import { GatewayError } from "../../errors/errors";
 import { HttpClient, HttpRequestError, LoggerManager, TelemetryManager } from "../../plugins";
-import { castToError, getCacheKeyHash, isRunningInBrowser, safelyInvokeCallbacks } from "../../utils";
+import {
+  castToError,
+  cloneCacheEntry,
+  getCacheKeyHash,
+  getProviderRequestDetails,
+  isRunningInBrowser,
+  mergeHeaders,
+  safelyInvokeCallbacks,
+} from "../../utils";
 import {
   CompleteChatCallbackType,
   CompleteChatHandlerRequest,
@@ -18,7 +26,6 @@ async function handleCompleteChat(
   const logger = LoggerManager.getLogger();
   const _handleCompleteChat = async (span?: Span) => {
     logger?.debug("handleCompleteChat invoked");
-    logger?.debug("handleCompleteChat request: ", { request });
     const data = CompleteChatHandlerRequest.parse(request);
     const callbacks = request.callbacks || [];
     const handlerTelemetryContext = context.active();
@@ -42,26 +49,26 @@ async function handleCompleteChat(
         data: await data.model.getCompleteChatData(data.config, data.messages, data.tools),
       };
 
-      if (!isRunningInBrowser()) {
-        providerRequest.headers = {
-          ...providerRequest.headers,
-          source: "adaline.ai",
-        };
-      }
+      providerRequest.headers = mergeHeaders(providerRequest.headers, !isRunningInBrowser() ? { source: "adaline.ai" } : undefined);
       if (data.customHeaders) {
-        providerRequest.headers = {
-          ...providerRequest.headers,
-          ...data.customHeaders,
-        };
+        providerRequest.headers = mergeHeaders(providerRequest.headers, data.customHeaders);
       }
 
-      logger?.debug("handleCompleteChat providerRequest: ", { providerRequest });
-      const cacheKey = getCacheKeyHash(`complete-chat:${providerRequest.url}:${data.model.modelSchema.name}`, providerData);
-      if (data.enableCache) {
+      const requestDetails = getProviderRequestDetails(providerRequest);
+      const cacheKey = data.enableCache
+        ? getCacheKeyHash("complete-chat", data.model.modelSchema.name, providerData, providerRequest)
+        : undefined;
+      if (cacheKey) {
         logger?.debug("handleCompleteChat checking cache");
-        const cachedResponse = await request.cache.get(cacheKey);
-        if (cachedResponse) {
+        const cachedResponse = cloneCacheEntry(await request.cache.get(cacheKey));
+        if (cachedResponse?.provider) {
           cachedResponse.cached = true;
+          cachedResponse.request = providerData;
+          cachedResponse.provider.request = requestDetails;
+          delete cachedResponse.metadataForCallbacks;
+          if (request.metadataForCallbacks !== undefined) {
+            cachedResponse.metadataForCallbacks = request.metadataForCallbacks;
+          }
           logger?.debug("handleCompleteChat cached hit");
           span?.setAttribute("cached", true);
           span?.setStatus({ code: SpanStatusCode.OK });
@@ -93,19 +100,22 @@ async function handleCompleteChat(
         response: data.model.transformCompleteChatResponse(providerResponse.data),
         cached: false,
         latencyInMs,
-        metadataForCallbacks: request.metadataForCallbacks,
         provider: {
-          request: providerRequest,
+          request: requestDetails,
           response: providerResponse,
         },
       };
 
       logger?.debug("handleCompleteChat response: ", { response });
-      if (data.enableCache) {
-        await request.cache.set(cacheKey, response);
+      const entry = cacheKey && cloneCacheEntry(response);
+      if (cacheKey && entry) {
+        await request.cache.set(cacheKey, entry);
         logger?.debug("handleCompleteChat response cached");
       }
 
+      if (request.metadataForCallbacks !== undefined) {
+        response.metadataForCallbacks = request.metadataForCallbacks;
+      }
       span?.setAttribute("cached", false);
       span?.setStatus({ code: SpanStatusCode.OK });
       safelyInvokeCallbacks<CompleteChatCallbackType, keyof CompleteChatCallbackType>(
