@@ -8,6 +8,7 @@ import {
   getCacheKeyHash,
   getProviderRequestDetails,
   isRunningInBrowser,
+  mergeHeaders,
   safelyInvokeCallbacks,
 } from "../../utils";
 import {
@@ -48,17 +49,9 @@ async function handleCompleteChat(
         data: await data.model.getCompleteChatData(data.config, data.messages, data.tools),
       };
 
-      if (!isRunningInBrowser()) {
-        providerRequest.headers = {
-          ...providerRequest.headers,
-          source: "adaline.ai",
-        };
-      }
+      providerRequest.headers = mergeHeaders(providerRequest.headers, !isRunningInBrowser() ? { source: "adaline.ai" } : undefined);
       if (data.customHeaders) {
-        providerRequest.headers = {
-          ...providerRequest.headers,
-          ...data.customHeaders,
-        };
+        providerRequest.headers = mergeHeaders(providerRequest.headers, data.customHeaders);
       }
 
       const requestDetails = getProviderRequestDetails(providerRequest);
@@ -68,11 +61,14 @@ async function handleCompleteChat(
       if (cacheKey) {
         logger?.debug("handleCompleteChat checking cache");
         const cachedResponse = cloneCacheEntry(await request.cache.get(cacheKey));
-        if (cachedResponse) {
+        if (cachedResponse?.provider) {
           cachedResponse.cached = true;
           cachedResponse.request = providerData;
           cachedResponse.provider.request = requestDetails;
-          cachedResponse.metadataForCallbacks = request.metadataForCallbacks;
+          delete cachedResponse.metadataForCallbacks;
+          if (request.metadataForCallbacks !== undefined) {
+            cachedResponse.metadataForCallbacks = request.metadataForCallbacks;
+          }
           logger?.debug("handleCompleteChat cached hit");
           span?.setAttribute("cached", true);
           span?.setStatus({ code: SpanStatusCode.OK });
@@ -117,7 +113,9 @@ async function handleCompleteChat(
         logger?.debug("handleCompleteChat response cached");
       }
 
-      response.metadataForCallbacks = request.metadataForCallbacks;
+      if (request.metadataForCallbacks !== undefined) {
+        response.metadataForCallbacks = request.metadataForCallbacks;
+      }
       span?.setAttribute("cached", false);
       span?.setStatus({ code: SpanStatusCode.OK });
       safelyInvokeCallbacks<CompleteChatCallbackType, keyof CompleteChatCallbackType>(
